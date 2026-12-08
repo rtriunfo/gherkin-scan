@@ -101,7 +101,7 @@ public static class FeatureFileParser
 
                 case Scenario scenario:
                     writtenSteps += scenario.Steps.Count();
-                    scenarios.Add(BuildScenario(scenario, null, featureTags, featureBackground, outlineKeywords));
+                    scenarios.Add(BuildScenario(scenario, null, featureTags, featureBackground, outlineKeywords, feature.Language));
                     break;
 
                 case Rule rule:
@@ -119,7 +119,7 @@ public static class FeatureFileParser
 
                             case Scenario scenario:
                                 writtenSteps += scenario.Steps.Count();
-                                scenarios.Add(BuildScenario(scenario, rule.Name, ruleTags, ruleBackground, outlineKeywords));
+                                scenarios.Add(BuildScenario(scenario, rule.Name, ruleTags, ruleBackground, outlineKeywords, feature.Language));
                                 break;
                         }
                     }
@@ -136,7 +136,8 @@ public static class FeatureFileParser
         string? ruleName,
         IReadOnlyList<string> inheritedTags,
         IReadOnlyList<Step> background,
-        IReadOnlySet<string> outlineKeywords)
+        IReadOnlySet<string> outlineKeywords,
+        string language)
     {
         var examples = scenario.Examples.ToList();
         // "Scenario Outline" without an Examples block is still an outline; the keyword is localised.
@@ -167,7 +168,8 @@ public static class FeatureFileParser
             examplesTags,
             backgroundSteps,
             steps,
-            exampleRows);
+            exampleRows,
+            language);
     }
 
     private static List<StepInfo> ResolveKinds(IEnumerable<Step> steps, ref StepKind previous)

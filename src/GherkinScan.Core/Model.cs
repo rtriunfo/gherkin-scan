@@ -26,7 +26,8 @@ public sealed record ScenarioInfo(
     IReadOnlyList<string> ExamplesTags,
     IReadOnlyList<StepInfo> BackgroundSteps,
     IReadOnlyList<StepInfo> Steps,
-    int ExampleRows);
+    int ExampleRows,
+    string Language = "en");
 
 /// <summary>A successfully parsed feature file. <see cref="Path"/> is relative to the scan root, with forward slashes.</summary>
 public sealed record FeatureFile(

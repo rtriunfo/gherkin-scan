@@ -49,6 +49,7 @@ public class ConfigTests
     [InlineData("""{ "rules": { "GS005": { "maxSteps": 0 } } }""", "at least 1")]
     [InlineData("""{ "rules": { "GS005": { "maxSteps": "8" } } }""", "at least 1")]
     [InlineData("""{ "rules": { "GS008": { "threshold": 1.5 } } }""", "at most 1")]
+    [InlineData("""{ "rules": { "GS008": { "maxPairs": 0 } } }""", "at least 1")]
     [InlineData("""{ "exclude": "Legacy" }""", "exclude must be a JSON array")]
     [InlineData("""{ "exclude": [""] }""", "non-empty strings")]
     [InlineData("""[]""", "config must be a JSON object")]

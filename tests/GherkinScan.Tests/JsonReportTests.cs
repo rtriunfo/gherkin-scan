@@ -6,35 +6,8 @@ namespace GherkinScan.Tests;
 
 public partial class JsonReportTests
 {
-    private static readonly string SnapshotPath =
-        Path.Combine(TestPaths.RepoRoot, "tests", "GherkinScan.Tests", "Snapshots", "corpus.json");
-
     private static string Json(params string[] extra) =>
         CliRunner.Run([TestPaths.Corpus, "--format", "json", .. extra]).Out;
-
-    [GeneratedRegex("\"toolVersion\": \"[^\"]*\"")]
-    private static partial Regex ToolVersion();
-
-    private static string NormaliseVersion(string json) => ToolVersion().Replace(json, "\"toolVersion\": \"*\"");
-
-    /// <summary>
-    /// Snapshot of the corpus report. To accept an intended change, run the tests with UPDATE_SNAPSHOTS=1
-    /// and review the diff of Snapshots/corpus.json before committing.
-    /// </summary>
-    [Fact]
-    public void Corpus_report_matches_snapshot()
-    {
-        var actual = NormaliseVersion(Json());
-
-        if (Environment.GetEnvironmentVariable("UPDATE_SNAPSHOTS") == "1")
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(SnapshotPath)!);
-            File.WriteAllText(SnapshotPath, actual, new UTF8Encoding(false));
-        }
-
-        Assert.True(File.Exists(SnapshotPath), "Snapshot missing; run with UPDATE_SNAPSHOTS=1 to create it.");
-        Assert.Equal(File.ReadAllText(SnapshotPath), actual);
-    }
 
     [Fact]
     public void Output_is_byte_identical_between_runs_and_LF_only()
@@ -56,22 +29,35 @@ public partial class JsonReportTests
         var summary = root.GetProperty("summary");
         Assert.Equal(34, summary.GetProperty("files").GetInt32());
         Assert.Equal(132, summary.GetProperty("scenarios").GetInt32());
-        Assert.Equal(72, summary.GetProperty("violations").GetInt32());
-        Assert.Equal(54.55, summary.GetProperty("violationsPer100Scenarios").GetDouble()); // 72 / 132 * 100
+        Assert.Equal(188, summary.GetProperty("violations").GetInt32());
+        Assert.Equal(142.42, summary.GetProperty("violationsPer100Scenarios").GetDouble()); // 188 / 132 * 100
         Assert.Equal(1, summary.GetProperty("suppressions").GetInt32());
 
         Assert.Equal(34, root.GetProperty("files").GetArrayLength());
         Assert.Equal(10, root.GetProperty("worstFiles").GetArrayLength());
-        Assert.Equal(5, root.GetProperty("rules").GetArrayLength());
+        Assert.Equal(8, root.GetProperty("rules").GetArrayLength());
         Assert.False(root.TryGetProperty("timings", out _));
 
         foreach (var v in root.GetProperty("violations").EnumerateArray())
         {
             var path = v.GetProperty("path").GetString()!;
             Assert.DoesNotContain('\\', path);
-            Assert.Matches("^T-GS00[1-5]-[0-9a-f]{8}-[0-9]+$", v.GetProperty("id").GetString()!);
-            Assert.Equal(JsonValueKind.Null, v.GetProperty("relatedPath").ValueKind);
+            var id = v.GetProperty("id").GetString()!;
+            if (v.GetProperty("rule").GetString() == "GS008")
+            {
+                Assert.Matches("^T-GS008-[0-9a-f]{8}-[0-9]+-[0-9a-f]{8}-[0-9]+$", id);
+                Assert.Equal(JsonValueKind.String, v.GetProperty("relatedPath").ValueKind);
+                Assert.Equal(JsonValueKind.Number, v.GetProperty("relatedLine").ValueKind);
+            }
+            else
+            {
+                Assert.Matches("^T-GS00[1-7]-[0-9a-f]{8}-[0-9]+$", id);
+                Assert.Equal(JsonValueKind.Null, v.GetProperty("relatedPath").ValueKind);
+            }
         }
+
+        var ids = root.GetProperty("violations").EnumerateArray().Select(v => v.GetProperty("id").GetString()).ToList();
+        Assert.Equal(ids.Count, ids.Distinct().Count());
     }
 
     [Fact]

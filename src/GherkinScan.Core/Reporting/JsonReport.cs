@@ -46,6 +46,7 @@ public static class JsonReport
         w.WriteNumber("violationsPer100Scenarios", d.ViolationsPer100Scenarios);
         w.WriteNumber("suppressions", d.Suppressions);
         w.WriteNumber("parseErrors", d.ParseErrors.Count);
+        w.WriteNumber("duplicatePairsOmitted", d.DuplicatePairsOmitted);
         w.WriteEndObject();
 
         w.WriteStartObject("stats");
@@ -58,6 +59,33 @@ public static class JsonReport
         w.WriteNumber("exampleRows", d.Counts.ExampleRows);
         w.WriteNumber("steps", d.Counts.Steps);
         w.WriteEndObject();
+
+        var steps = d.StepsPerScenario;
+        w.WriteStartObject("stepsPerScenario");
+        w.WriteNumber("mean", steps.Mean);
+        w.WriteNumber("median", steps.Median);
+        w.WriteNumber("p95", steps.P95);
+        w.WriteNumber("max", steps.Max);
+        w.WriteStartObject("histogram");
+        foreach (var bucket in steps.Histogram)
+        {
+            w.WriteNumber(bucket.Label, bucket.Count);
+        }
+
+        w.WriteEndObject();
+        w.WriteEndObject();
+
+        w.WriteStartArray("tags");
+        foreach (var tag in d.Tags)
+        {
+            w.WriteStartObject();
+            w.WriteString("tag", tag.Tag);
+            w.WriteNumber("scenarios", tag.Scenarios);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+        w.WriteNumber("untaggedScenarios", d.UntaggedScenarios);
         w.WriteStartArray("byRule");
         foreach (var rule in d.ByRule)
         {

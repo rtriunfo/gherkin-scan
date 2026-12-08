@@ -66,10 +66,11 @@ public class ScenarioRuleTests
     }
 
     [Fact]
-    public void Each_rule_reports_at_most_once_per_scenario()
+    public void Each_scenario_rule_reports_at_most_once_per_scenario()
     {
+        // GS008 compares pairs, so one scenario can own several GS008 violations.
         var corpus = Scanner.Scan(TestPaths.Corpus);
-        var violations = Analyzer.Analyze(corpus).Violations;
+        var violations = Analyzer.Analyze(corpus).Violations.Where(v => v.Rule != "GS008");
 
         Assert.All(
             violations.GroupBy(v => (v.Path, v.Scenario, v.Rule)),
@@ -80,7 +81,7 @@ public class ScenarioRuleTests
     public void Default_severities_match_the_spec()
     {
         Assert.Equal(
-            ["GS001 Error", "GS002 Error", "GS003 Warning", "GS004 Warning", "GS005 Warning"],
-            Analyzer.ScenarioRules.Select(r => $"{r.Id} {r.DefaultSeverity}"));
+            ["GS001 Error", "GS002 Error", "GS003 Warning", "GS004 Warning", "GS005 Warning", "GS006 Warning", "GS007 Warning", "GS008 Info"],
+            Analyzer.EffectiveRules(ScanConfig.Default).Select(r => $"{r.Id} {r.DefaultSeverity}"));
     }
 }

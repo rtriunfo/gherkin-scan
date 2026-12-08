@@ -44,7 +44,7 @@ public class CliTests
         var listed = output.Split('\n').Count(l => l.StartsWith("  ", StringComparison.Ordinal) && l.Contains(".feature:", StringComparison.Ordinal));
 
         Assert.Equal(5, listed);
-        Assert.Contains("... 67 more not shown", output, StringComparison.Ordinal);
+        Assert.Contains("... 183 more not shown", output, StringComparison.Ordinal);
     }
 
     [Fact]

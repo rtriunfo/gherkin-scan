@@ -12,7 +12,8 @@ public sealed record RuleConfig(
     int? MaxSteps = null,
     IReadOnlyList<string>? Words = null,
     IReadOnlyList<string>? ExtraWords = null,
-    double? Threshold = null);
+    double? Threshold = null,
+    int? MaxPairs = null);
 
 public sealed record ScanConfig(IReadOnlyList<Glob> Exclude, IReadOnlyDictionary<string, RuleConfig> Rules)
 {
@@ -27,14 +28,23 @@ public sealed record ScanConfig(IReadOnlyList<Glob> Exclude, IReadOnlyDictionary
     {
         ["GS005"] = ["maxSteps"],
         ["GS006"] = ["words", "extraWords"],
-        ["GS008"] = ["threshold"],
+        ["GS008"] = ["threshold", "maxPairs"],
     };
 
     public RuleConfig For(string ruleId) => Rules.GetValueOrDefault(ruleId) ?? new RuleConfig();
 
     public bool IsExcluded(string relativePath) => Exclude.Any(g => g.IsMatch(relativePath));
 
-    public RuleOptions ToRuleOptions() => new(MaxSteps: For("GS005").MaxSteps ?? RuleOptions.Default.MaxSteps);
+    public RuleOptions ToRuleOptions()
+    {
+        var ui = For("GS006");
+        var words = (ui.Words ?? RuleOptions.DefaultUiWords).Concat(ui.ExtraWords ?? []).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return new RuleOptions(
+            MaxSteps: For("GS005").MaxSteps ?? RuleOptions.Default.MaxSteps,
+            UiWords: words,
+            DuplicateThreshold: For("GS008").Threshold ?? RuleOptions.Default.DuplicateThreshold,
+            MaxDuplicatePairs: For("GS008").MaxPairs ?? RuleOptions.Default.MaxDuplicatePairs);
+    }
 
     public static ScanConfig Load(string path)
     {
@@ -120,6 +130,7 @@ public sealed record ScanConfig(IReadOnlyList<Glob> Exclude, IReadOnlyDictionary
                 "words" when allowed.Contains("words") => config with { Words = StringArray(property.Value, where) },
                 "extraWords" when allowed.Contains("extraWords") => config with { ExtraWords = StringArray(property.Value, where) },
                 "threshold" when allowed.Contains("threshold") => config with { Threshold = Threshold(property.Value, where) },
+                "maxPairs" when allowed.Contains("maxPairs") => config with { MaxPairs = PositiveInt(property.Value, where) },
                 _ => throw new ConfigException(
                     $"Unknown setting \"{property.Name}\" for {id}. Allowed: {string.Join(", ", new[] { "severity" }.Concat(allowed))}."),
             };

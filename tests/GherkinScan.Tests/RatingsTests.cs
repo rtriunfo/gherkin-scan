@@ -11,8 +11,7 @@ namespace GherkinScan.Tests;
 /// </summary>
 public class RatingsTests
 {
-    /// <summary>Rules implemented so far. Widen as milestones add rules.</summary>
-    private static readonly string[] ImplementedRules = ["GS001", "GS002", "GS003", "GS004", "GS005"];
+    private static readonly string[] ImplementedRules = ["GS001", "GS002", "GS003", "GS004", "GS005", "GS006", "GS007", "GS008"];
 
 
     [Fact]
@@ -41,6 +40,29 @@ public class RatingsTests
 
         Assert.True(differences.Length == 0, "Rule hits differ from ratings.json:\n" + differences);
         Assert.NotEmpty(actual);
+    }
+
+    [Fact]
+    public void Duplicate_pairs_match_ratings_exactly()
+    {
+        using var ratings = JsonDocument.Parse(File.ReadAllText(Path.Combine(TestPaths.Samples, "ratings.json")));
+        var expected = ratings.RootElement.GetProperty("duplicatePairs").EnumerateArray()
+            .Select(p => $"{p.GetProperty("file").GetString()} | {p.GetProperty("scenario").GetString()} -> " +
+                         $"{p.GetProperty("relatedFile").GetString()} | {p.GetProperty("relatedScenario").GetString()}")
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        var scan = Scanner.Scan(TestPaths.Corpus);
+        var names = scan.Files
+            .SelectMany(f => f.Scenarios.Select(s => (Key: (f.Path, s.Line), s.Name)))
+            .ToDictionary(x => x.Key, x => x.Name);
+        var actual = Analyzer.Analyze(scan).Violations
+            .Where(v => v.Rule == "GS008")
+            .Select(v => $"{v.Path} | {v.Scenario} -> {v.RelatedPath} | {names[(v.RelatedPath!, v.RelatedLine!.Value)]}")
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.Equal(expected, actual);
     }
 
     private static Dictionary<string, Dictionary<string, int>> LoadExpected()

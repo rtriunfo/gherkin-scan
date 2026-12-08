@@ -2,9 +2,18 @@ using System.Globalization;
 
 namespace GherkinScan.Core.Rules;
 
-public sealed record RuleOptions(int MaxSteps = 8)
+public sealed record RuleOptions(
+    int MaxSteps = 8,
+    IReadOnlyList<string>? UiWords = null,
+    double DuplicateThreshold = 0.85,
+    int MaxDuplicatePairs = DuplicateRule.DefaultMaxPairs)
 {
+    public static IReadOnlyList<string> DefaultUiWords { get; } =
+        ["click", "clicks", "clicked", "clicking", "button", "buttons", "textbox", "dropdown"];
+
     public static RuleOptions Default { get; } = new();
+
+    public IReadOnlyList<string> EffectiveUiWords => UiWords ?? DefaultUiWords;
 }
 
 /// <summary>A rule that looks at one scenario at a time and reports at most one violation for it.</summary>
@@ -27,6 +36,10 @@ internal static class StepQueries
     /// <summary>Background steps followed by the scenario's own steps, as GS001 to GS004 require.</summary>
     public static IEnumerable<StepInfo> AllSteps(this ScenarioInfo scenario) =>
         scenario.BackgroundSteps.Concat(scenario.Steps);
+
+    /// <summary>GS006 and GS007 look for English words, so they skip files in other languages.</summary>
+    public static bool IsEnglish(this ScenarioInfo scenario) =>
+        scenario.Language == "en" || scenario.Language.StartsWith("en-", StringComparison.Ordinal);
 }
 
 public sealed class MissingThenRule : IScenarioRule

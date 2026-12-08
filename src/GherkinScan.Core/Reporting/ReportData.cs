@@ -38,8 +38,12 @@ public sealed record RunTimings(
 /// <summary>Everything the reports show, computed once so console, JSON and later formats agree.</summary>
 public sealed record ReportData(
     Counts Counts,
+    StepStats StepsPerScenario,
+    IReadOnlyList<TagCount> Tags,
+    int UntaggedScenarios,
     double ViolationsPer100Scenarios,
     int Suppressions,
+    int DuplicatePairsOmitted,
     IReadOnlyList<RuleCount> ByRule,
     int Errors,
     int Warnings,
@@ -79,10 +83,16 @@ public sealed record ReportData(
             .Select(g => new RuleCount(g.Key, g.Count()))
             .ToList();
 
+        var (tags, untagged) = Statistics.Tags(scan);
+
         return new ReportData(
             counts,
+            Statistics.Steps(scan),
+            tags,
+            untagged,
             Statistics.Per100(violations.Count, counts.Scenarios),
             analysis.Suppressions,
+            analysis.DuplicatePairsOmitted,
             byRule,
             violations.Count(v => v.Severity == Severity.Error),
             violations.Count(v => v.Severity == Severity.Warning),

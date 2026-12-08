@@ -4,10 +4,11 @@
   "summary": {
     "files": 34,
     "scenarios": 132,
-    "violations": 72,
-    "violationsPer100Scenarios": 54.55,
+    "violations": 188,
+    "violationsPer100Scenarios": 142.42,
     "suppressions": 1,
-    "parseErrors": 0
+    "parseErrors": 0,
+    "duplicatePairsOmitted": 0
   },
   "stats": {
     "counts": {
@@ -19,6 +20,27 @@
       "exampleRows": 3,
       "steps": 512
     },
+    "stepsPerScenario": {
+      "mean": 3.87,
+      "median": 3,
+      "p95": 9,
+      "max": 9,
+      "histogram": {
+        "0": 0,
+        "1-3": 77,
+        "4-6": 43,
+        "7-8": 0,
+        "9-12": 12,
+        "13+": 0
+      }
+    },
+    "tags": [
+      {
+        "tag": "@scan-ignore:GS003",
+        "scenarios": 1
+      }
+    ],
+    "untaggedScenarios": 131,
     "byRule": [
       {
         "rule": "GS001",
@@ -39,12 +61,24 @@
       {
         "rule": "GS005",
         "count": 12
+      },
+      {
+        "rule": "GS006",
+        "count": 31
+      },
+      {
+        "rule": "GS007",
+        "count": 49
+      },
+      {
+        "rule": "GS008",
+        "count": 36
       }
     ],
     "bySeverity": {
       "error": 12,
-      "warning": 60,
-      "info": 0
+      "warning": 140,
+      "info": 36
     }
   },
   "rules": [
@@ -82,6 +116,27 @@
       "defaultSeverity": "warning",
       "description": "More than 8 steps, excluding Background.",
       "fix": "Shorten the scenario: hide setup detail behind declarative Given steps or split it."
+    },
+    {
+      "id": "GS006",
+      "severity": "warning",
+      "defaultSeverity": "warning",
+      "description": "UI implementation language (click, button, textbox, dropdown, CSS/XPath selectors).",
+      "fix": "Describe what the user achieves in business terms, not how they operate the screen."
+    },
+    {
+      "id": "GS007",
+      "severity": "warning",
+      "defaultSeverity": "warning",
+      "description": "Vague outcome in Then (\"works\", \"correctly\", \"as expected\", \"successfully\").",
+      "fix": "State the specific, observable result: what value, message or state proves it worked."
+    },
+    {
+      "id": "GS008",
+      "severity": "info",
+      "defaultSeverity": "info",
+      "description": "Near-duplicate scenarios.",
+      "fix": "Merge the scenarios into one (a Scenario Outline if only data differs), or make the behaviour each one tests distinct."
     }
   ],
   "files": [
@@ -98,8 +153,8 @@
       "parsed": true,
       "scenarios": 5,
       "errors": 2,
-      "warnings": 4,
-      "info": 0
+      "warnings": 11,
+      "info": 5
     },
     {
       "path": "cinema_02.feature",
@@ -122,15 +177,15 @@
       "parsed": true,
       "scenarios": 4,
       "errors": 0,
-      "warnings": 3,
-      "info": 0
+      "warnings": 8,
+      "info": 1
     },
     {
       "path": "cinema_05.feature",
       "parsed": true,
       "scenarios": 4,
       "errors": 0,
-      "warnings": 2,
+      "warnings": 3,
       "info": 0
     },
     {
@@ -146,16 +201,16 @@
       "parsed": true,
       "scenarios": 4,
       "errors": 0,
-      "warnings": 3,
-      "info": 0
+      "warnings": 8,
+      "info": 5
     },
     {
       "path": "gym_02.feature",
       "parsed": true,
       "scenarios": 5,
       "errors": 2,
-      "warnings": 4,
-      "info": 0
+      "warnings": 11,
+      "info": 1
     },
     {
       "path": "gym_03.feature",
@@ -178,7 +233,7 @@
       "parsed": true,
       "scenarios": 4,
       "errors": 0,
-      "warnings": 2,
+      "warnings": 3,
       "info": 0
     },
     {
@@ -194,7 +249,7 @@
       "parsed": true,
       "scenarios": 4,
       "errors": 0,
-      "warnings": 2,
+      "warnings": 3,
       "info": 0
     },
     {
@@ -202,16 +257,16 @@
       "parsed": true,
       "scenarios": 4,
       "errors": 0,
-      "warnings": 3,
-      "info": 0
+      "warnings": 8,
+      "info": 5
     },
     {
       "path": "hotel_04.feature",
       "parsed": true,
       "scenarios": 5,
       "errors": 2,
-      "warnings": 4,
-      "info": 0
+      "warnings": 11,
+      "info": 1
     },
     {
       "path": "hotel_05.feature",
@@ -226,7 +281,7 @@
       "parsed": true,
       "scenarios": 4,
       "errors": 0,
-      "warnings": 2,
+      "warnings": 3,
       "info": 0
     },
     {
@@ -242,8 +297,8 @@
       "parsed": true,
       "scenarios": 5,
       "errors": 2,
-      "warnings": 4,
-      "info": 0
+      "warnings": 11,
+      "info": 5
     },
     {
       "path": "library_04.feature",
@@ -258,15 +313,15 @@
       "parsed": true,
       "scenarios": 4,
       "errors": 0,
-      "warnings": 3,
-      "info": 0
+      "warnings": 8,
+      "info": 1
     },
     {
       "path": "museum_01.feature",
       "parsed": true,
       "scenarios": 2,
       "errors": 0,
-      "warnings": 0,
+      "warnings": 2,
       "info": 0
     },
     {
@@ -282,15 +337,15 @@
       "parsed": true,
       "scenarios": 4,
       "errors": 0,
-      "warnings": 3,
-      "info": 0
+      "warnings": 8,
+      "info": 5
     },
     {
       "path": "parcel_03.feature",
       "parsed": true,
       "scenarios": 4,
       "errors": 0,
-      "warnings": 2,
+      "warnings": 3,
       "info": 0
     },
     {
@@ -298,8 +353,8 @@
       "parsed": true,
       "scenarios": 5,
       "errors": 2,
-      "warnings": 4,
-      "info": 0
+      "warnings": 11,
+      "info": 1
     },
     {
       "path": "parcel_05.feature",
@@ -314,8 +369,8 @@
       "parsed": true,
       "scenarios": 4,
       "errors": 0,
-      "warnings": 3,
-      "info": 0
+      "warnings": 8,
+      "info": 5
     },
     {
       "path": "shop_02.feature",
@@ -330,7 +385,7 @@
       "parsed": true,
       "scenarios": 4,
       "errors": 0,
-      "warnings": 2,
+      "warnings": 3,
       "info": 0
     },
     {
@@ -346,8 +401,8 @@
       "parsed": true,
       "scenarios": 5,
       "errors": 2,
-      "warnings": 4,
-      "info": 0
+      "warnings": 11,
+      "info": 1
     },
     {
       "path": "vending_01.feature",
@@ -362,55 +417,77 @@
     {
       "path": "cinema_01.feature",
       "errors": 2,
-      "warnings": 4
+      "warnings": 11
     },
     {
       "path": "gym_02.feature",
       "errors": 2,
-      "warnings": 4
+      "warnings": 11
     },
     {
       "path": "hotel_04.feature",
       "errors": 2,
-      "warnings": 4
+      "warnings": 11
     },
     {
       "path": "library_03.feature",
       "errors": 2,
-      "warnings": 4
+      "warnings": 11
     },
     {
       "path": "parcel_04.feature",
       "errors": 2,
-      "warnings": 4
+      "warnings": 11
     },
     {
       "path": "shop_05.feature",
       "errors": 2,
-      "warnings": 4
+      "warnings": 11
     },
     {
       "path": "cinema_04.feature",
       "errors": 0,
-      "warnings": 3
+      "warnings": 8
     },
     {
       "path": "gym_01.feature",
       "errors": 0,
-      "warnings": 3
+      "warnings": 8
     },
     {
       "path": "hotel_03.feature",
       "errors": 0,
-      "warnings": 3
+      "warnings": 8
     },
     {
       "path": "library_05.feature",
       "errors": 0,
-      "warnings": 3
+      "warnings": 8
     }
   ],
   "violations": [
+    {
+      "id": "T-GS006-30604a4f-5",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "cinema_01.feature",
+      "line": 5,
+      "scenario": "Booking a free seat",
+      "message": "UI implementation detail in step: \"clicks\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-30604a4f-6",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "cinema_01.feature",
+      "line": 6,
+      "scenario": "Booking a free seat",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
     {
       "id": "T-GS003-30604a4f-7",
       "rule": "GS003",
@@ -456,6 +533,61 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-30604a4f-17",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "cinema_01.feature",
+      "line": 17,
+      "scenario": "Child ticket for restricted film",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-30604a4f-19-30604a4f-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "cinema_01.feature",
+      "line": 19,
+      "scenario": "Cancelling before the showing",
+      "message": "Near-duplicate of \"Cancelling before the showing again\" (cinema_01.feature:25), similarity 1.00.",
+      "relatedPath": "cinema_01.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS008-30604a4f-19-6eef60e4-3",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "cinema_01.feature",
+      "line": 19,
+      "scenario": "Cancelling before the showing",
+      "message": "Near-duplicate of \"Booking a free seat\" (cinema_04.feature:3), similarity 1.00.",
+      "relatedPath": "cinema_04.feature",
+      "relatedLine": 3
+    },
+    {
+      "id": "T-GS008-30604a4f-19-6eef60e4-9",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "cinema_01.feature",
+      "line": 19,
+      "scenario": "Cancelling before the showing",
+      "message": "Near-duplicate of \"Seat already taken\" (cinema_04.feature:9), similarity 1.00.",
+      "relatedPath": "cinema_04.feature",
+      "relatedLine": 9
+    },
+    {
+      "id": "T-GS006-30604a4f-21",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "cinema_01.feature",
+      "line": 21,
+      "scenario": "Cancelling before the showing",
+      "message": "UI implementation detail in step: \"textbox\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-30604a4f-22",
       "rule": "GS003",
       "severity": "warning",
@@ -463,6 +595,50 @@
       "line": 22,
       "scenario": "Cancelling before the showing",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-30604a4f-23",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "cinema_01.feature",
+      "line": 23,
+      "scenario": "Cancelling before the showing",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-30604a4f-25-6eef60e4-3",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "cinema_01.feature",
+      "line": 25,
+      "scenario": "Cancelling before the showing again",
+      "message": "Near-duplicate of \"Booking a free seat\" (cinema_04.feature:3), similarity 1.00.",
+      "relatedPath": "cinema_04.feature",
+      "relatedLine": 3
+    },
+    {
+      "id": "T-GS008-30604a4f-25-6eef60e4-9",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "cinema_01.feature",
+      "line": 25,
+      "scenario": "Cancelling before the showing again",
+      "message": "Near-duplicate of \"Seat already taken\" (cinema_04.feature:9), similarity 1.00.",
+      "relatedPath": "cinema_04.feature",
+      "relatedLine": 9
+    },
+    {
+      "id": "T-GS006-30604a4f-27",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "cinema_01.feature",
+      "line": 27,
+      "scenario": "Cancelling before the showing again",
+      "message": "UI implementation detail in step: \"textbox\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -478,6 +654,17 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-30604a4f-29",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "cinema_01.feature",
+      "line": 29,
+      "scenario": "Cancelling before the showing again",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-1230cfe2-21",
       "rule": "GS003",
       "severity": "warning",
@@ -485,6 +672,28 @@
       "line": 21,
       "scenario": "Cancelling before the showing",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-6eef60e4-3-6eef60e4-9",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "cinema_04.feature",
+      "line": 3,
+      "scenario": "Booking a free seat",
+      "message": "Near-duplicate of \"Seat already taken\" (cinema_04.feature:9), similarity 1.00.",
+      "relatedPath": "cinema_04.feature",
+      "relatedLine": 9
+    },
+    {
+      "id": "T-GS006-6eef60e4-5",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "cinema_04.feature",
+      "line": 5,
+      "scenario": "Booking a free seat",
+      "message": "UI implementation detail in step: \"textbox\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -500,6 +709,28 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-6eef60e4-7",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "cinema_04.feature",
+      "line": 7,
+      "scenario": "Booking a free seat",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS006-6eef60e4-11",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "cinema_04.feature",
+      "line": 11,
+      "scenario": "Seat already taken",
+      "message": "UI implementation detail in step: \"textbox\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-6eef60e4-12",
       "rule": "GS003",
       "severity": "warning",
@@ -511,6 +742,17 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-6eef60e4-13",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "cinema_04.feature",
+      "line": 13,
+      "scenario": "Seat already taken",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS005-6eef60e4-15",
       "rule": "GS005",
       "severity": "warning",
@@ -518,6 +760,28 @@
       "line": 15,
       "scenario": "Child ticket for restricted film",
       "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-6eef60e4-29",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "cinema_04.feature",
+      "line": 29,
+      "scenario": "Cancelling before the showing",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-56eb9111-11",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "cinema_05.feature",
+      "line": 11,
+      "scenario": "Seat already taken",
+      "message": "Vague outcome in Then: \"works\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -544,6 +808,50 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS008-ef64a920-3-ef64a920-9",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "gym_01.feature",
+      "line": 3,
+      "scenario": "Joining a class with space",
+      "message": "Near-duplicate of \"Joining a full class\" (gym_01.feature:9), similarity 1.00.",
+      "relatedPath": "gym_01.feature",
+      "relatedLine": 9
+    },
+    {
+      "id": "T-GS008-ef64a920-3-c634bb32-19",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "gym_01.feature",
+      "line": 3,
+      "scenario": "Joining a class with space",
+      "message": "Near-duplicate of \"Frozen membership\" (gym_02.feature:19), similarity 1.00.",
+      "relatedPath": "gym_02.feature",
+      "relatedLine": 19
+    },
+    {
+      "id": "T-GS008-ef64a920-3-c634bb32-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "gym_01.feature",
+      "line": 3,
+      "scenario": "Joining a class with space",
+      "message": "Near-duplicate of \"Frozen membership again\" (gym_02.feature:25), similarity 1.00.",
+      "relatedPath": "gym_02.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS006-ef64a920-5",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "gym_01.feature",
+      "line": 5,
+      "scenario": "Joining a class with space",
+      "message": "UI implementation detail in step: \"textbox\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-ef64a920-6",
       "rule": "GS003",
       "severity": "warning",
@@ -551,6 +859,50 @@
       "line": 6,
       "scenario": "Joining a class with space",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-ef64a920-7",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "gym_01.feature",
+      "line": 7,
+      "scenario": "Joining a class with space",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-ef64a920-9-c634bb32-19",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "gym_01.feature",
+      "line": 9,
+      "scenario": "Joining a full class",
+      "message": "Near-duplicate of \"Frozen membership\" (gym_02.feature:19), similarity 1.00.",
+      "relatedPath": "gym_02.feature",
+      "relatedLine": 19
+    },
+    {
+      "id": "T-GS008-ef64a920-9-c634bb32-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "gym_01.feature",
+      "line": 9,
+      "scenario": "Joining a full class",
+      "message": "Near-duplicate of \"Frozen membership again\" (gym_02.feature:25), similarity 1.00.",
+      "relatedPath": "gym_02.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS006-ef64a920-11",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "gym_01.feature",
+      "line": 11,
+      "scenario": "Joining a full class",
+      "message": "UI implementation detail in step: \"textbox\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -566,6 +918,17 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-ef64a920-13",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "gym_01.feature",
+      "line": 13,
+      "scenario": "Joining a full class",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS005-ef64a920-15",
       "rule": "GS005",
       "severity": "warning",
@@ -573,6 +936,39 @@
       "line": 15,
       "scenario": "Late cancellation",
       "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-ef64a920-29",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "gym_01.feature",
+      "line": 29,
+      "scenario": "Frozen membership",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS006-c634bb32-5",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "gym_02.feature",
+      "line": 5,
+      "scenario": "Joining a class with space",
+      "message": "UI implementation detail in step: \"clicks\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-c634bb32-6",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "gym_02.feature",
+      "line": 6,
+      "scenario": "Joining a class with space",
+      "message": "Vague outcome in Then: \"works\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -621,6 +1017,39 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-c634bb32-17",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "gym_02.feature",
+      "line": 17,
+      "scenario": "Late cancellation",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-c634bb32-19-c634bb32-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "gym_02.feature",
+      "line": 19,
+      "scenario": "Frozen membership",
+      "message": "Near-duplicate of \"Frozen membership again\" (gym_02.feature:25), similarity 1.00.",
+      "relatedPath": "gym_02.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS006-c634bb32-21",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "gym_02.feature",
+      "line": 21,
+      "scenario": "Frozen membership",
+      "message": "UI implementation detail in step: \"textbox\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-c634bb32-22",
       "rule": "GS003",
       "severity": "warning",
@@ -628,6 +1057,28 @@
       "line": 22,
       "scenario": "Frozen membership",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-c634bb32-23",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "gym_02.feature",
+      "line": 23,
+      "scenario": "Frozen membership",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS006-c634bb32-27",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "gym_02.feature",
+      "line": 27,
+      "scenario": "Frozen membership again",
+      "message": "UI implementation detail in step: \"textbox\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -643,6 +1094,17 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-c634bb32-29",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "gym_02.feature",
+      "line": 29,
+      "scenario": "Frozen membership again",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-ab3d0a7b-21",
       "rule": "GS003",
       "severity": "warning",
@@ -650,6 +1112,17 @@
       "line": 21,
       "scenario": "Frozen membership",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-ba0b9223-11",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "gym_05.feature",
+      "line": 11,
+      "scenario": "Joining a full class",
+      "message": "Vague outcome in Then: \"works\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -676,6 +1149,17 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-c52a2b64-11",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "hotel_02.feature",
+      "line": 11,
+      "scenario": "No rooms left",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-c52a2b64-16",
       "rule": "GS003",
       "severity": "warning",
@@ -698,6 +1182,50 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS008-cba54d9c-3-cba54d9c-9",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "hotel_03.feature",
+      "line": 3,
+      "scenario": "Reserving a double room",
+      "message": "Near-duplicate of \"No rooms left\" (hotel_03.feature:9), similarity 1.00.",
+      "relatedPath": "hotel_03.feature",
+      "relatedLine": 9
+    },
+    {
+      "id": "T-GS008-cba54d9c-3-2bb05d50-19",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "hotel_03.feature",
+      "line": 3,
+      "scenario": "Reserving a double room",
+      "message": "Near-duplicate of \"Cancelling inside 24 hours\" (hotel_04.feature:19), similarity 1.00.",
+      "relatedPath": "hotel_04.feature",
+      "relatedLine": 19
+    },
+    {
+      "id": "T-GS008-cba54d9c-3-2bb05d50-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "hotel_03.feature",
+      "line": 3,
+      "scenario": "Reserving a double room",
+      "message": "Near-duplicate of \"Cancelling inside 24 hours again\" (hotel_04.feature:25), similarity 1.00.",
+      "relatedPath": "hotel_04.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS006-cba54d9c-5",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "hotel_03.feature",
+      "line": 5,
+      "scenario": "Reserving a double room",
+      "message": "UI implementation detail in step: \"textbox\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-cba54d9c-6",
       "rule": "GS003",
       "severity": "warning",
@@ -705,6 +1233,50 @@
       "line": 6,
       "scenario": "Reserving a double room",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-cba54d9c-7",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "hotel_03.feature",
+      "line": 7,
+      "scenario": "Reserving a double room",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-cba54d9c-9-2bb05d50-19",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "hotel_03.feature",
+      "line": 9,
+      "scenario": "No rooms left",
+      "message": "Near-duplicate of \"Cancelling inside 24 hours\" (hotel_04.feature:19), similarity 1.00.",
+      "relatedPath": "hotel_04.feature",
+      "relatedLine": 19
+    },
+    {
+      "id": "T-GS008-cba54d9c-9-2bb05d50-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "hotel_03.feature",
+      "line": 9,
+      "scenario": "No rooms left",
+      "message": "Near-duplicate of \"Cancelling inside 24 hours again\" (hotel_04.feature:25), similarity 1.00.",
+      "relatedPath": "hotel_04.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS006-cba54d9c-11",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "hotel_03.feature",
+      "line": 11,
+      "scenario": "No rooms left",
+      "message": "UI implementation detail in step: \"textbox\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -720,6 +1292,17 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-cba54d9c-13",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "hotel_03.feature",
+      "line": 13,
+      "scenario": "No rooms left",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS005-cba54d9c-15",
       "rule": "GS005",
       "severity": "warning",
@@ -727,6 +1310,39 @@
       "line": 15,
       "scenario": "Early check out",
       "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-cba54d9c-29",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "hotel_03.feature",
+      "line": 29,
+      "scenario": "Cancelling inside 24 hours",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS006-2bb05d50-5",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "hotel_04.feature",
+      "line": 5,
+      "scenario": "Reserving a double room",
+      "message": "UI implementation detail in step: \"clicks\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-2bb05d50-6",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "hotel_04.feature",
+      "line": 6,
+      "scenario": "Reserving a double room",
+      "message": "Vague outcome in Then: \"works\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -775,6 +1391,39 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-2bb05d50-17",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "hotel_04.feature",
+      "line": 17,
+      "scenario": "Early check out",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-2bb05d50-19-2bb05d50-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "hotel_04.feature",
+      "line": 19,
+      "scenario": "Cancelling inside 24 hours",
+      "message": "Near-duplicate of \"Cancelling inside 24 hours again\" (hotel_04.feature:25), similarity 1.00.",
+      "relatedPath": "hotel_04.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS006-2bb05d50-21",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "hotel_04.feature",
+      "line": 21,
+      "scenario": "Cancelling inside 24 hours",
+      "message": "UI implementation detail in step: \"textbox\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-2bb05d50-22",
       "rule": "GS003",
       "severity": "warning",
@@ -782,6 +1431,28 @@
       "line": 22,
       "scenario": "Cancelling inside 24 hours",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-2bb05d50-23",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "hotel_04.feature",
+      "line": 23,
+      "scenario": "Cancelling inside 24 hours",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS006-2bb05d50-27",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "hotel_04.feature",
+      "line": 27,
+      "scenario": "Cancelling inside 24 hours again",
+      "message": "UI implementation detail in step: \"textbox\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -797,6 +1468,17 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-2bb05d50-29",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "hotel_04.feature",
+      "line": 29,
+      "scenario": "Cancelling inside 24 hours again",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-e8abefaa-21",
       "rule": "GS003",
       "severity": "warning",
@@ -804,6 +1486,17 @@
       "line": 21,
       "scenario": "Cancelling inside 24 hours",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-9d0c87ff-11",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "library_01.feature",
+      "line": 11,
+      "scenario": "Loan limit reached",
+      "message": "Vague outcome in Then: \"works\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -826,6 +1519,28 @@
       "line": 19,
       "scenario": "Reserving a loaned book",
       "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS006-a18ed5d3-5",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "library_03.feature",
+      "line": 5,
+      "scenario": "Borrowing an available book",
+      "message": "UI implementation detail in step: \"clicks\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-a18ed5d3-6",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "library_03.feature",
+      "line": 6,
+      "scenario": "Borrowing an available book",
+      "message": "Vague outcome in Then: \"works\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -874,6 +1589,61 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-a18ed5d3-17",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "library_03.feature",
+      "line": 17,
+      "scenario": "Returning a late book",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-a18ed5d3-19-a18ed5d3-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "library_03.feature",
+      "line": 19,
+      "scenario": "Reserving a loaned book",
+      "message": "Near-duplicate of \"Reserving a loaned book again\" (library_03.feature:25), similarity 1.00.",
+      "relatedPath": "library_03.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS008-a18ed5d3-19-b38e855e-3",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "library_03.feature",
+      "line": 19,
+      "scenario": "Reserving a loaned book",
+      "message": "Near-duplicate of \"Borrowing an available book\" (library_05.feature:3), similarity 1.00.",
+      "relatedPath": "library_05.feature",
+      "relatedLine": 3
+    },
+    {
+      "id": "T-GS008-a18ed5d3-19-b38e855e-9",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "library_03.feature",
+      "line": 19,
+      "scenario": "Reserving a loaned book",
+      "message": "Near-duplicate of \"Loan limit reached\" (library_05.feature:9), similarity 1.00.",
+      "relatedPath": "library_05.feature",
+      "relatedLine": 9
+    },
+    {
+      "id": "T-GS006-a18ed5d3-21",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "library_03.feature",
+      "line": 21,
+      "scenario": "Reserving a loaned book",
+      "message": "UI implementation detail in step: \"textbox\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-a18ed5d3-22",
       "rule": "GS003",
       "severity": "warning",
@@ -881,6 +1651,50 @@
       "line": 22,
       "scenario": "Reserving a loaned book",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-a18ed5d3-23",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "library_03.feature",
+      "line": 23,
+      "scenario": "Reserving a loaned book",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-a18ed5d3-25-b38e855e-3",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "library_03.feature",
+      "line": 25,
+      "scenario": "Reserving a loaned book again",
+      "message": "Near-duplicate of \"Borrowing an available book\" (library_05.feature:3), similarity 1.00.",
+      "relatedPath": "library_05.feature",
+      "relatedLine": 3
+    },
+    {
+      "id": "T-GS008-a18ed5d3-25-b38e855e-9",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "library_03.feature",
+      "line": 25,
+      "scenario": "Reserving a loaned book again",
+      "message": "Near-duplicate of \"Loan limit reached\" (library_05.feature:9), similarity 1.00.",
+      "relatedPath": "library_05.feature",
+      "relatedLine": 9
+    },
+    {
+      "id": "T-GS006-a18ed5d3-27",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "library_03.feature",
+      "line": 27,
+      "scenario": "Reserving a loaned book again",
+      "message": "UI implementation detail in step: \"textbox\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -896,6 +1710,17 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-a18ed5d3-29",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "library_03.feature",
+      "line": 29,
+      "scenario": "Reserving a loaned book again",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-c5bcf5d8-21",
       "rule": "GS003",
       "severity": "warning",
@@ -903,6 +1728,28 @@
       "line": 21,
       "scenario": "Reserving a loaned book",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-b38e855e-3-b38e855e-9",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "library_05.feature",
+      "line": 3,
+      "scenario": "Borrowing an available book",
+      "message": "Near-duplicate of \"Loan limit reached\" (library_05.feature:9), similarity 1.00.",
+      "relatedPath": "library_05.feature",
+      "relatedLine": 9
+    },
+    {
+      "id": "T-GS006-b38e855e-5",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "library_05.feature",
+      "line": 5,
+      "scenario": "Borrowing an available book",
+      "message": "UI implementation detail in step: \"textbox\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -918,6 +1765,28 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-b38e855e-7",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "library_05.feature",
+      "line": 7,
+      "scenario": "Borrowing an available book",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS006-b38e855e-11",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "library_05.feature",
+      "line": 11,
+      "scenario": "Loan limit reached",
+      "message": "UI implementation detail in step: \"textbox\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-b38e855e-12",
       "rule": "GS003",
       "severity": "warning",
@@ -925,6 +1794,17 @@
       "line": 12,
       "scenario": "Loan limit reached",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-b38e855e-13",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "library_05.feature",
+      "line": 13,
+      "scenario": "Loan limit reached",
+      "message": "Vague outcome in Then: \"successfully\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -940,6 +1820,39 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-b38e855e-29",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "library_05.feature",
+      "line": 29,
+      "scenario": "Reserving a loaned book",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS006-b3c6b77d-4",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "museum_01.feature",
+      "line": 4,
+      "scenario": "Cataloguing a historic button",
+      "message": "UI implementation detail in step: \"button\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-b3c6b77d-11",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "museum_01.feature",
+      "line": 11,
+      "scenario": "Lending works of art",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-56ed160e-21",
       "rule": "GS003",
       "severity": "warning",
@@ -947,6 +1860,50 @@
       "line": 21,
       "scenario": "Overweight parcel",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-fe291242-3-fe291242-9",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "parcel_02.feature",
+      "line": 3,
+      "scenario": "Delivering to a neighbour",
+      "message": "Near-duplicate of \"Redirecting before dispatch\" (parcel_02.feature:9), similarity 1.00.",
+      "relatedPath": "parcel_02.feature",
+      "relatedLine": 9
+    },
+    {
+      "id": "T-GS008-fe291242-3-76409ddd-19",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "parcel_02.feature",
+      "line": 3,
+      "scenario": "Delivering to a neighbour",
+      "message": "Near-duplicate of \"Overweight parcel\" (parcel_04.feature:19), similarity 1.00.",
+      "relatedPath": "parcel_04.feature",
+      "relatedLine": 19
+    },
+    {
+      "id": "T-GS008-fe291242-3-76409ddd-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "parcel_02.feature",
+      "line": 3,
+      "scenario": "Delivering to a neighbour",
+      "message": "Near-duplicate of \"Overweight parcel again\" (parcel_04.feature:25), similarity 1.00.",
+      "relatedPath": "parcel_04.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS006-fe291242-5",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "parcel_02.feature",
+      "line": 5,
+      "scenario": "Delivering to a neighbour",
+      "message": "UI implementation detail in step: \"textbox\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -962,6 +1919,50 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-fe291242-7",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "parcel_02.feature",
+      "line": 7,
+      "scenario": "Delivering to a neighbour",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-fe291242-9-76409ddd-19",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "parcel_02.feature",
+      "line": 9,
+      "scenario": "Redirecting before dispatch",
+      "message": "Near-duplicate of \"Overweight parcel\" (parcel_04.feature:19), similarity 1.00.",
+      "relatedPath": "parcel_04.feature",
+      "relatedLine": 19
+    },
+    {
+      "id": "T-GS008-fe291242-9-76409ddd-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "parcel_02.feature",
+      "line": 9,
+      "scenario": "Redirecting before dispatch",
+      "message": "Near-duplicate of \"Overweight parcel again\" (parcel_04.feature:25), similarity 1.00.",
+      "relatedPath": "parcel_04.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS006-fe291242-11",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "parcel_02.feature",
+      "line": 11,
+      "scenario": "Redirecting before dispatch",
+      "message": "UI implementation detail in step: \"textbox\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-fe291242-12",
       "rule": "GS003",
       "severity": "warning",
@@ -973,6 +1974,17 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-fe291242-13",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "parcel_02.feature",
+      "line": 13,
+      "scenario": "Redirecting before dispatch",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS005-fe291242-15",
       "rule": "GS005",
       "severity": "warning",
@@ -980,6 +1992,28 @@
       "line": 15,
       "scenario": "Redirecting after dispatch",
       "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-fe291242-29",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "parcel_02.feature",
+      "line": 29,
+      "scenario": "Overweight parcel",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-a29d649e-11",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "parcel_03.feature",
+      "line": 11,
+      "scenario": "Redirecting before dispatch",
+      "message": "Vague outcome in Then: \"works\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -1002,6 +2036,28 @@
       "line": 19,
       "scenario": "Overweight parcel",
       "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS006-76409ddd-5",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "parcel_04.feature",
+      "line": 5,
+      "scenario": "Delivering to a neighbour",
+      "message": "UI implementation detail in step: \"clicks\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-76409ddd-6",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "parcel_04.feature",
+      "line": 6,
+      "scenario": "Delivering to a neighbour",
+      "message": "Vague outcome in Then: \"works\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -1050,6 +2106,39 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-76409ddd-17",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "parcel_04.feature",
+      "line": 17,
+      "scenario": "Redirecting after dispatch",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-76409ddd-19-76409ddd-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "parcel_04.feature",
+      "line": 19,
+      "scenario": "Overweight parcel",
+      "message": "Near-duplicate of \"Overweight parcel again\" (parcel_04.feature:25), similarity 1.00.",
+      "relatedPath": "parcel_04.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS006-76409ddd-21",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "parcel_04.feature",
+      "line": 21,
+      "scenario": "Overweight parcel",
+      "message": "UI implementation detail in step: \"textbox\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-76409ddd-22",
       "rule": "GS003",
       "severity": "warning",
@@ -1057,6 +2146,28 @@
       "line": 22,
       "scenario": "Overweight parcel",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-76409ddd-23",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "parcel_04.feature",
+      "line": 23,
+      "scenario": "Overweight parcel",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS006-76409ddd-27",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "parcel_04.feature",
+      "line": 27,
+      "scenario": "Overweight parcel again",
+      "message": "UI implementation detail in step: \"textbox\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -1072,6 +2183,61 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-76409ddd-29",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "parcel_04.feature",
+      "line": 29,
+      "scenario": "Overweight parcel again",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-9e218dba-3-9e218dba-9",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "shop_01.feature",
+      "line": 3,
+      "scenario": "Free delivery threshold",
+      "message": "Near-duplicate of \"Expired voucher\" (shop_01.feature:9), similarity 1.00.",
+      "relatedPath": "shop_01.feature",
+      "relatedLine": 9
+    },
+    {
+      "id": "T-GS008-9e218dba-3-2f205bba-19",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "shop_01.feature",
+      "line": 3,
+      "scenario": "Free delivery threshold",
+      "message": "Near-duplicate of \"Member discount\" (shop_05.feature:19), similarity 1.00.",
+      "relatedPath": "shop_05.feature",
+      "relatedLine": 19
+    },
+    {
+      "id": "T-GS008-9e218dba-3-2f205bba-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "shop_01.feature",
+      "line": 3,
+      "scenario": "Free delivery threshold",
+      "message": "Near-duplicate of \"Member discount again\" (shop_05.feature:25), similarity 1.00.",
+      "relatedPath": "shop_05.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS006-9e218dba-5",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "shop_01.feature",
+      "line": 5,
+      "scenario": "Free delivery threshold",
+      "message": "UI implementation detail in step: \"textbox\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-9e218dba-6",
       "rule": "GS003",
       "severity": "warning",
@@ -1079,6 +2245,50 @@
       "line": 6,
       "scenario": "Free delivery threshold",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-9e218dba-7",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "shop_01.feature",
+      "line": 7,
+      "scenario": "Free delivery threshold",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-9e218dba-9-2f205bba-19",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "shop_01.feature",
+      "line": 9,
+      "scenario": "Expired voucher",
+      "message": "Near-duplicate of \"Member discount\" (shop_05.feature:19), similarity 1.00.",
+      "relatedPath": "shop_05.feature",
+      "relatedLine": 19
+    },
+    {
+      "id": "T-GS008-9e218dba-9-2f205bba-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "shop_01.feature",
+      "line": 9,
+      "scenario": "Expired voucher",
+      "message": "Near-duplicate of \"Member discount again\" (shop_05.feature:25), similarity 1.00.",
+      "relatedPath": "shop_05.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS006-9e218dba-11",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "shop_01.feature",
+      "line": 11,
+      "scenario": "Expired voucher",
+      "message": "UI implementation detail in step: \"textbox\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -1094,6 +2304,17 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-9e218dba-13",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "shop_01.feature",
+      "line": 13,
+      "scenario": "Expired voucher",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS005-9e218dba-15",
       "rule": "GS005",
       "severity": "warning",
@@ -1101,6 +2322,28 @@
       "line": 15,
       "scenario": "Out of stock item",
       "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-9e218dba-29",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "shop_01.feature",
+      "line": 29,
+      "scenario": "Member discount",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-935e74d7-11",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "shop_03.feature",
+      "line": 11,
+      "scenario": "Expired voucher",
+      "message": "Vague outcome in Then: \"works\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -1134,6 +2377,28 @@
       "line": 21,
       "scenario": "Member discount",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS006-2f205bba-5",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "shop_05.feature",
+      "line": 5,
+      "scenario": "Free delivery threshold",
+      "message": "UI implementation detail in step: \"clicks\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-2f205bba-6",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "shop_05.feature",
+      "line": 6,
+      "scenario": "Free delivery threshold",
+      "message": "Vague outcome in Then: \"works\".",
       "relatedPath": null,
       "relatedLine": null
     },
@@ -1182,6 +2447,39 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-2f205bba-17",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "shop_05.feature",
+      "line": 17,
+      "scenario": "Out of stock item",
+      "message": "Vague outcome in Then: \"works\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS008-2f205bba-19-2f205bba-25",
+      "rule": "GS008",
+      "severity": "info",
+      "path": "shop_05.feature",
+      "line": 19,
+      "scenario": "Member discount",
+      "message": "Near-duplicate of \"Member discount again\" (shop_05.feature:25), similarity 1.00.",
+      "relatedPath": "shop_05.feature",
+      "relatedLine": 25
+    },
+    {
+      "id": "T-GS006-2f205bba-21",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "shop_05.feature",
+      "line": 21,
+      "scenario": "Member discount",
+      "message": "UI implementation detail in step: \"textbox\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-2f205bba-22",
       "rule": "GS003",
       "severity": "warning",
@@ -1193,6 +2491,28 @@
       "relatedLine": null
     },
     {
+      "id": "T-GS007-2f205bba-23",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "shop_05.feature",
+      "line": 23,
+      "scenario": "Member discount",
+      "message": "Vague outcome in Then: \"successfully\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS006-2f205bba-27",
+      "rule": "GS006",
+      "severity": "warning",
+      "path": "shop_05.feature",
+      "line": 27,
+      "scenario": "Member discount again",
+      "message": "UI implementation detail in step: \"textbox\".",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
       "id": "T-GS003-2f205bba-28",
       "rule": "GS003",
       "severity": "warning",
@@ -1200,6 +2520,17 @@
       "line": 28,
       "scenario": "Member discount again",
       "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS007-2f205bba-29",
+      "rule": "GS007",
+      "severity": "warning",
+      "path": "shop_05.feature",
+      "line": 29,
+      "scenario": "Member discount again",
+      "message": "Vague outcome in Then: \"successfully\".",
       "relatedPath": null,
       "relatedLine": null
     }

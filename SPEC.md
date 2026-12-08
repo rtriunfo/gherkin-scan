@@ -86,7 +86,7 @@ If both 1 and 3 apply, return 3. If every file fails to parse, return 3.
 - Counts: files, features, rules, scenarios, scenario outlines, example rows, steps
 - A Scenario Outline counts as one scenario, whatever its number of example rows
 - Steps per scenario: mean, median, 95th percentile (nearest-rank), max
-- Steps-per-scenario histogram in buckets 1–3, 4–6, 7–8, 9–12, 13+
+- Steps-per-scenario histogram in buckets 0, 1–3, 4–6, 7–8, 9–12, 13+ (steps per scenario excludes Background, as GS005 does)
 - Tag usage and untagged scenarios (include inherited tags)
 - Violations by rule, severity and file
 - Violations per 100 scenarios
@@ -109,14 +109,15 @@ Non-integer values are rounded to 2 decimal places (midpoint away from zero), fo
 
 Rule behaviour:
 
-- Each rule reports at most one violation per scenario. The violation is at the first offending step's line; GS001, GS002 and GS005 report at the scenario's line.
+- Each rule reports at most one violation per scenario, except GS008, which reports one per pair. The violation is at the first offending step's line; GS001, GS002, GS005 and GS008 report at the scenario's line.
 - `And`, `But` and `*` inherit the previous step's keyword type. A scenario's first step inherits from the last Background step, if any.
 - GS001, GS002, GS003 and GS004 consider Background steps (feature and rule level) together with scenario steps.
 - Word matches are whole-word and case-insensitive.
-- GS006 and GS007 scan step text. GS006 also scans doc strings and table cells. Neither scans titles or descriptions.
+- GS006 and GS007 scan the scenario's own step text (not Background). GS006 also scans doc strings and table cells. Neither scans titles or descriptions.
 - GS006 default words: `click`, `clicks`, `clicked`, `clicking`, `button`, `buttons`, `textbox`, `dropdown`. It also matches quoted selectors starting `#` or `.`, and XPath (a quoted value starting `/` or `//`).
 - GS005 counts the scenario's own steps only.
-- GS008: compare all scenarios across all files, excluding Background steps; lower-case step text, replace quoted values, numbers and `<placeholders>` with a token, then compare step sets with Jaccard similarity. Threshold 0.85. Report each pair once, on the scenario that sorts first by (path ordinal, line); the other goes in `relatedPath`/`relatedLine`. Skip pairs whose set sizes alone rule out the threshold (smaller ÷ larger < threshold), so large suites stay fast.
+- GS008: compare all scenarios across all files, excluding Background steps; lower-case step text, replace quoted values, numbers and `<placeholders>` with a token, then compare step sets with Jaccard similarity. Threshold 0.85. Report each pair once, on the scenario that sorts first by (path ordinal, line); the other goes in `relatedPath`/`relatedLine`. Scenarios with no steps are not compared. The search must be exact but avoid comparing every pair (size filter plus prefix filtering), so large suites stay fast.
+- GS008 reports at most `maxPairs` pairs (default 1,000): the first in (path, line, related path, related line) order. Pairs beyond that are counted in `summary.duplicatePairsOmitted`, so a suite with large clusters of identical scenarios cannot exhaust memory or produce gigabytes of output.
 - Support `Rule:` blocks, Scenario Outlines and non-English `# language:` headers for structural rules. GS006 and GS007 run on English files only.
 
 Each rule has fixed fix text, used by `--list-rules` and the tasks format.
@@ -130,7 +131,7 @@ Each rule has fixed fix text, used by `--list-rules` and the tasks format.
     "GS005": { "severity": "warning", "maxSteps": 8 },
     "GS006": { "words": ["click", "button"], "extraWords": ["tap"] },
     "GS007": { "severity": "off" },
-    "GS008": { "threshold": 0.85 }
+    "GS008": { "threshold": 0.85, "maxPairs": 1000 }
   }
 }
 ```
@@ -153,10 +154,10 @@ Suppression:
 {
   "schemaVersion": 1,
   "toolVersion": "1.0.0",
-  "summary": { "files": 0, "scenarios": 0, "violations": 0, "violationsPer100Scenarios": 0, "suppressions": 0, "parseErrors": 0 },
+  "summary": { "files": 0, "scenarios": 0, "violations": 0, "violationsPer100Scenarios": 0, "suppressions": 0, "parseErrors": 0, "duplicatePairsOmitted": 0 },
   "stats": {
     "counts": { "files": 0, "features": 0, "rules": 0, "scenarios": 0, "scenarioOutlines": 0, "exampleRows": 0, "steps": 0 },
-    "stepsPerScenario": { "mean": 0, "median": 0, "p95": 0, "max": 0, "histogram": { "1-3": 0, "4-6": 0, "7-8": 0, "9-12": 0, "13+": 0 } },
+    "stepsPerScenario": { "mean": 0, "median": 0, "p95": 0, "max": 0, "histogram": { "0": 0, "1-3": 0, "4-6": 0, "7-8": 0, "9-12": 0, "13+": 0 } },
     "tags": [ { "tag": "", "scenarios": 0 } ],
     "untaggedScenarios": 0,
     "byRule": [ { "rule": "GS001", "count": 0 } ],
@@ -176,7 +177,8 @@ Suppression:
 - Paths are relative to `<path>` with forward slashes. `files` lists every scanned file, including clean ones.
 - Ordering is stable, so identical input gives byte-identical output. No timestamps, durations, absolute paths or machine-specific values, except in `timings`, which appears only with `--timings`. Snapshot tests ignore `toolVersion`.
 - `rules` lists every rule with its configured severity (`off` if disabled). A file that failed to parse appears in `files` with `parsed: false`.
-- Violation `id` is stable: `T-<rule>-<first 8 hex of SHA-256 of path>-<line>`.
+- Violation `id` is stable: `T-<rule>-<first 8 hex of SHA-256 of path>-<line>`. GS008 appends `-<related path hash>-<related line>` so each pair has its own ID. IDs contain line numbers, so they change when lines move.
+- `tags` is ordered by scenario count (descending), then tag. Tags include those inherited from the feature and rule, and Examples tags.
 
 ### Console
 
@@ -187,8 +189,8 @@ Headline counts, violations by rule and worst files. Bars are shown as Unicode r
 A human-readable report that renders in GitHub, VS Code and Copilot Chat:
 
 - Headline table: counts, violations per 100 scenarios, suppressions
-- Mermaid `xychart-beta` bar charts: violations by rule; worst files (errors and warnings); steps-per-scenario histogram
-- A rule × file table of counts, for files with at least one violation
+- Mermaid `xychart-beta` bar charts: violations by rule; worst files (errors + warnings as one bar, since Mermaid cannot stack bars; the table beside it splits them); steps-per-scenario histogram
+- A rule × file table of counts (`·` for zero), for up to 50 files with violations, worst first; any further files are mentioned, not listed
 - Parse errors, if any
 
 ### Tasks (`--format tasks`)
@@ -200,12 +202,12 @@ A Markdown file meant to be given to an LLM as improvement work.
   - Change only the cited scenarios and keep their business meaning.
   - Do not change step-definition bindings; flag any task that would need it.
   - Do not invent business rules; ask instead.
-- One task per violation, grouped by file, ordered by severity, then path, then line. Each task has:
+- One task per violation, grouped by file. Files are ordered by their most severe violation, then path; tasks within a file by severity, then line. The scenario text in each task is rebuilt from the parsed steps (Background shown as comments; Examples tables omitted) and fenced with more backticks than the text contains. Each task has:
   - a checkbox and the violation `id`
   - rule, `path:line` and scenario name
   - the scenario's steps in a fenced `gherkin` block
   - the rule's fix text
-  - acceptance check: re-running `gherkin-scan` no longer reports this `id`
+  - acceptance check: re-running `gherkin-scan` no longer reports the rule for that scenario (or pair). IDs are not used for this, because they contain line numbers that move when files are edited.
 - A GS008 pair becomes one task, "merge or differentiate", naming both locations.
 - `--max-tasks <n>` keeps only the first `n` tasks in that order and says how many were left out.
 

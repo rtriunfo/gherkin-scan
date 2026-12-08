@@ -8,9 +8,12 @@ namespace GherkinScan.Core.Reporting;
 public static class ConsoleReport
 {
     public const int DefaultMaxListed = 100;
+    public const int BarWidth = 30;
+    public const int TopTags = 10;
 
     /// <param name="maxListed">How many violations to list individually; 0 lists them all.</param>
-    public static string Render(ReportData data, int maxListed = DefaultMaxListed)
+    /// <param name="unicode">Draw bars with block characters; false uses '#' for consoles without Unicode.</param>
+    public static string Render(ReportData data, int maxListed = DefaultMaxListed, bool unicode = true)
     {
         var counts = data.Counts;
         var sb = new StringBuilder();
@@ -25,6 +28,28 @@ public static class ConsoleReport
         Row(sb, "Example rows", counts.ExampleRows);
         Row(sb, "Steps", counts.Steps);
 
+        var steps = data.StepsPerScenario;
+        Line(sb);
+        Line(sb, "Steps per scenario (excluding Background)");
+        Line(sb, Inv($"  mean {steps.Mean:0.00}  median {steps.Median:0.##}  p95 {steps.P95}  max {steps.Max}"));
+        var maxBucket = steps.Histogram.Max(b => b.Count);
+        foreach (var bucket in steps.Histogram)
+        {
+            Line(sb, Inv($"  {bucket.Label,-6}{bucket.Count,6}  {Bar(bucket.Count, maxBucket, unicode)}").TrimEnd());
+        }
+
+        Line(sb);
+        Line(sb, Inv($"Tags ({data.Tags.Count} distinct, {data.UntaggedScenarios} untagged scenarios)"));
+        foreach (var tag in data.Tags.Take(TopTags))
+        {
+            Line(sb, Inv($"  {tag.Scenarios,6}  {tag.Tag}"));
+        }
+
+        if (data.Tags.Count > TopTags)
+        {
+            Line(sb, Inv($"  ... {data.Tags.Count - TopTags} more"));
+        }
+
         Line(sb);
         Row(sb, "Violations", data.Violations.Count);
         Row(sb, "  error", data.Errors);
@@ -33,15 +58,21 @@ public static class ConsoleReport
         Line(sb, Inv($"  {"Per 100 scenarios",-20}{data.ViolationsPer100Scenarios,8:0.00}"));
         Row(sb, "Suppressed", data.Suppressions);
         Row(sb, "Parse errors", data.ParseErrors.Count);
+        if (data.DuplicatePairsOmitted > 0)
+        {
+            Row(sb, "GS008 pairs omitted", data.DuplicatePairsOmitted);
+        }
 
         if (data.ByRule.Count > 0)
         {
             Line(sb);
             Line(sb, "By rule");
             var severities = data.Rules.ToDictionary(r => r.Id, r => r.Severity?.ToName() ?? "off", StringComparer.Ordinal);
+            var maxRule = data.ByRule.Max(r => r.Count);
             foreach (var rule in data.ByRule)
             {
-                Row(sb, $"{rule.Rule} {severities.GetValueOrDefault(rule.Rule, "")}", rule.Count);
+                var label = $"{rule.Rule} {severities.GetValueOrDefault(rule.Rule, "")}";
+                Line(sb, Inv($"  {label,-20}{rule.Count,8}  {Bar(rule.Count, maxRule, unicode)}"));
             }
         }
 
@@ -105,6 +136,18 @@ public static class ConsoleReport
         }
 
         return sb.ToString();
+    }
+
+    /// <summary>Bar length scaled with integer arithmetic, so output is identical on every machine.</summary>
+    public static string Bar(int value, int max, bool unicode)
+    {
+        if (value <= 0 || max <= 0)
+        {
+            return "";
+        }
+
+        var length = Math.Max(1, value * BarWidth / max);
+        return new string(unicode ? '█' : '#', length);
     }
 
     private static string Inv(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);

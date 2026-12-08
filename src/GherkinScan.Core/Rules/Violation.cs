@@ -19,18 +19,18 @@ public sealed record Violation(
     int? RelatedLine = null)
 {
     /// <summary>
-    /// Stable ID: <c>T-&lt;rule&gt;-&lt;first 8 hex of SHA-256 of path&gt;-&lt;line&gt;</c>.
-    /// The same for LF and CRLF files, and across machines.
+    /// Stable ID: <c>T-&lt;rule&gt;-&lt;path hash&gt;-&lt;line&gt;</c>, where the hash is the first 8 hex digits of
+    /// SHA-256 of the path. Pair violations (GS008) append <c>-&lt;related path hash&gt;-&lt;related line&gt;</c>
+    /// so each pair has its own ID. The same for LF and CRLF files, and across machines.
     /// </summary>
-    public string Id { get; } = MakeId(Rule, Path, Line);
+    public string Id { get; } = RelatedPath is null
+        ? Inv($"T-{Rule}-{Hash(Path)}-{Line}")
+        : Inv($"T-{Rule}-{Hash(Path)}-{Line}-{Hash(RelatedPath)}-{RelatedLine}");
 
-    private static string MakeId(string rule, string path, int line)
-    {
-        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(path));
-        return string.Create(
-            System.Globalization.CultureInfo.InvariantCulture,
-            $"T-{rule}-{Convert.ToHexStringLower(hash.AsSpan(0, 4))}-{line}");
-    }
+    private static string Inv(FormattableString text) => text.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Hash(string path) =>
+        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(path)).AsSpan(0, 4));
 }
 
 public static class SeverityNames

@@ -28,7 +28,9 @@ public static class Cli
         string FailOn,
         int MaxListed,
         bool Timings,
-        bool ListRules);
+        bool ListRules,
+        bool NoUnicode,
+        int MaxTasks);
 
     public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
     {
@@ -43,7 +45,7 @@ public static class Cli
             Description = "Output format.",
             DefaultValueFactory = _ => "console",
         };
-        formatOption.AcceptOnlyFromAmong("console", "json");
+        formatOption.AcceptOnlyFromAmong("console", "json", "markdown", "tasks");
 
         var outOption = new Option<string?>("--out")
         {
@@ -80,6 +82,24 @@ public static class Cli
             Description = "Include elapsed times and machine details. Output then differs between runs.",
         };
 
+        var noUnicodeOption = new Option<bool>("--no-unicode")
+        {
+            Description = "Console only: draw bars with '#' instead of block characters.",
+        };
+
+        var maxTasksOption = new Option<int>("--max-tasks")
+        {
+            Description = "Tasks format only: keep the first n tasks in report order (0 keeps all).",
+            DefaultValueFactory = _ => 0,
+        };
+        maxTasksOption.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<int>() < 0)
+            {
+                result.AddError("--max-tasks must be 0 or more.");
+            }
+        });
+
         var listRulesOption = new Option<bool>("--list-rules")
         {
             Description = "List the rules, their severity (after --config) and fix text, then exit.",
@@ -94,6 +114,8 @@ public static class Cli
             failOnOption,
             maxListedOption,
             timingsOption,
+            noUnicodeOption,
+            maxTasksOption,
             listRulesOption,
         };
 
@@ -106,7 +128,9 @@ public static class Cli
                 parseResult.GetValue(failOnOption)!,
                 parseResult.GetValue(maxListedOption),
                 parseResult.GetValue(timingsOption),
-                parseResult.GetValue(listRulesOption)),
+                parseResult.GetValue(listRulesOption),
+                parseResult.GetValue(noUnicodeOption),
+                parseResult.GetValue(maxTasksOption)),
             stdout,
             stderr));
 
@@ -167,9 +191,13 @@ public static class Cli
         var timings = settings.Timings ? RunTimings.From(scan, analysis, clock.Elapsed) : null;
         var data = ReportData.Build(scan, analysis, timings);
 
-        var report = settings.Format == "json"
-            ? JsonReport.Render(data)
-            : ConsoleReport.Render(data, settings.MaxListed);
+        var report = settings.Format switch
+        {
+            "json" => JsonReport.Render(data),
+            "markdown" => MarkdownReport.Render(data),
+            "tasks" => TasksReport.Render(data, scan, settings.MaxTasks),
+            _ => ConsoleReport.Render(data, settings.MaxListed, unicode: !settings.NoUnicode),
+        };
 
         var written = Emit(report, settings.OutFile, stdout, stderr);
         if (written != ExitCodes.Ok)
