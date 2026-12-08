@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GherkinScan.Core/GherkinScan.Core.csproj" />
+    <Project Path="src/GherkinScan.Cli/GherkinScan.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GherkinScan.Tests/GherkinScan.Tests.csproj" />
+  </Folder>
+</Solution>

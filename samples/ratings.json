@@ -1,0 +1,520 @@
+{
+  "ratingScale": "1 = bad, 5 = excellent (author judgement, not a tool score)",
+  "files": {
+    "bank_01.feature": {
+      "rating": 5,
+      "note": "good structure with Rule, Background and Scenario Outline",
+      "scenarios": 1,
+      "expected": {}
+    },
+    "cinema_01.feature": {
+      "rating": 1,
+      "scenarios": 5,
+      "expected": {
+        "GS003": 3,
+        "GS004": 1,
+        "GS006": 3,
+        "GS007": 4,
+        "GS001": 1,
+        "GS002": 1,
+        "GS008": 5
+      }
+    },
+    "cinema_02.feature": {
+      "rating": 4,
+      "scenarios": 4,
+      "expected": {
+        "GS003": 1
+      }
+    },
+    "cinema_03.feature": {
+      "rating": 5,
+      "scenarios": 4,
+      "expected": {}
+    },
+    "cinema_04.feature": {
+      "rating": 2,
+      "scenarios": 4,
+      "expected": {
+        "GS003": 2,
+        "GS006": 2,
+        "GS007": 3,
+        "GS005": 1,
+        "GS008": 1
+      }
+    },
+    "cinema_05.feature": {
+      "rating": 3,
+      "scenarios": 4,
+      "expected": {
+        "GS007": 1,
+        "GS003": 1,
+        "GS005": 1
+      }
+    },
+    "clinic_01.feature": {
+      "rating": 4,
+      "note": "suppressed GS003",
+      "scenarios": 1,
+      "expected": {}
+    },
+    "gym_01.feature": {
+      "rating": 2,
+      "scenarios": 4,
+      "expected": {
+        "GS003": 2,
+        "GS006": 2,
+        "GS007": 3,
+        "GS005": 1,
+        "GS008": 5
+      }
+    },
+    "gym_02.feature": {
+      "rating": 1,
+      "scenarios": 5,
+      "expected": {
+        "GS003": 3,
+        "GS004": 1,
+        "GS006": 3,
+        "GS007": 4,
+        "GS001": 1,
+        "GS002": 1,
+        "GS008": 1
+      }
+    },
+    "gym_03.feature": {
+      "rating": 4,
+      "scenarios": 4,
+      "expected": {
+        "GS003": 1
+      }
+    },
+    "gym_04.feature": {
+      "rating": 5,
+      "scenarios": 4,
+      "expected": {}
+    },
+    "gym_05.feature": {
+      "rating": 3,
+      "scenarios": 4,
+      "expected": {
+        "GS007": 1,
+        "GS003": 1,
+        "GS005": 1
+      }
+    },
+    "hotel_01.feature": {
+      "rating": 5,
+      "scenarios": 4,
+      "expected": {}
+    },
+    "hotel_02.feature": {
+      "rating": 3,
+      "scenarios": 4,
+      "expected": {
+        "GS007": 1,
+        "GS003": 1,
+        "GS005": 1
+      }
+    },
+    "hotel_03.feature": {
+      "rating": 2,
+      "scenarios": 4,
+      "expected": {
+        "GS003": 2,
+        "GS006": 2,
+        "GS007": 3,
+        "GS005": 1,
+        "GS008": 5
+      }
+    },
+    "hotel_04.feature": {
+      "rating": 1,
+      "scenarios": 5,
+      "expected": {
+        "GS003": 3,
+        "GS004": 1,
+        "GS006": 3,
+        "GS007": 4,
+        "GS001": 1,
+        "GS002": 1,
+        "GS008": 1
+      }
+    },
+    "hotel_05.feature": {
+      "rating": 4,
+      "scenarios": 4,
+      "expected": {
+        "GS003": 1
+      }
+    },
+    "library_01.feature": {
+      "rating": 3,
+      "scenarios": 4,
+      "expected": {
+        "GS007": 1,
+        "GS003": 1,
+        "GS005": 1
+      }
+    },
+    "library_02.feature": {
+      "rating": 5,
+      "scenarios": 4,
+      "expected": {}
+    },
+    "library_03.feature": {
+      "rating": 1,
+      "scenarios": 5,
+      "expected": {
+        "GS003": 3,
+        "GS004": 1,
+        "GS006": 3,
+        "GS007": 4,
+        "GS001": 1,
+        "GS002": 1,
+        "GS008": 5
+      }
+    },
+    "library_04.feature": {
+      "rating": 4,
+      "scenarios": 4,
+      "expected": {
+        "GS003": 1
+      }
+    },
+    "library_05.feature": {
+      "rating": 2,
+      "scenarios": 4,
+      "expected": {
+        "GS003": 2,
+        "GS006": 2,
+        "GS007": 3,
+        "GS005": 1,
+        "GS008": 1
+      }
+    },
+    "museum_01.feature": {
+      "rating": 5,
+      "note": "good scenarios using \"button\" and \"works\" as domain words (expected false positives)",
+      "scenarios": 2,
+      "expected": {
+        "GS006": 1,
+        "GS007": 1
+      }
+    },
+    "parcel_01.feature": {
+      "rating": 4,
+      "scenarios": 4,
+      "expected": {
+        "GS003": 1
+      }
+    },
+    "parcel_02.feature": {
+      "rating": 2,
+      "scenarios": 4,
+      "expected": {
+        "GS003": 2,
+        "GS006": 2,
+        "GS007": 3,
+        "GS005": 1,
+        "GS008": 5
+      }
+    },
+    "parcel_03.feature": {
+      "rating": 3,
+      "scenarios": 4,
+      "expected": {
+        "GS007": 1,
+        "GS003": 1,
+        "GS005": 1
+      }
+    },
+    "parcel_04.feature": {
+      "rating": 1,
+      "scenarios": 5,
+      "expected": {
+        "GS003": 3,
+        "GS004": 1,
+        "GS006": 3,
+        "GS007": 4,
+        "GS001": 1,
+        "GS002": 1,
+        "GS008": 1
+      }
+    },
+    "parcel_05.feature": {
+      "rating": 5,
+      "scenarios": 4,
+      "expected": {}
+    },
+    "shop_01.feature": {
+      "rating": 2,
+      "scenarios": 4,
+      "expected": {
+        "GS003": 2,
+        "GS006": 2,
+        "GS007": 3,
+        "GS005": 1,
+        "GS008": 5
+      }
+    },
+    "shop_02.feature": {
+      "rating": 5,
+      "scenarios": 4,
+      "expected": {}
+    },
+    "shop_03.feature": {
+      "rating": 3,
+      "scenarios": 4,
+      "expected": {
+        "GS007": 1,
+        "GS003": 1,
+        "GS005": 1
+      }
+    },
+    "shop_04.feature": {
+      "rating": 4,
+      "scenarios": 4,
+      "expected": {
+        "GS003": 1
+      }
+    },
+    "shop_05.feature": {
+      "rating": 1,
+      "scenarios": 5,
+      "expected": {
+        "GS003": 3,
+        "GS004": 1,
+        "GS006": 3,
+        "GS007": 4,
+        "GS001": 1,
+        "GS002": 1,
+        "GS008": 1
+      }
+    },
+    "vending_01.feature": {
+      "rating": 2,
+      "note": "rules clean, poor: outcome is meaningless and title says nothing",
+      "scenarios": 2,
+      "expected": {}
+    }
+  },
+  "duplicatePairs": [
+    {
+      "file": "cinema_01.feature",
+      "scenario": "Cancelling before the showing",
+      "relatedFile": "cinema_01.feature",
+      "relatedScenario": "Cancelling before the showing again"
+    },
+    {
+      "file": "cinema_01.feature",
+      "scenario": "Cancelling before the showing",
+      "relatedFile": "cinema_04.feature",
+      "relatedScenario": "Booking a free seat"
+    },
+    {
+      "file": "cinema_01.feature",
+      "scenario": "Cancelling before the showing",
+      "relatedFile": "cinema_04.feature",
+      "relatedScenario": "Seat already taken"
+    },
+    {
+      "file": "cinema_01.feature",
+      "scenario": "Cancelling before the showing again",
+      "relatedFile": "cinema_04.feature",
+      "relatedScenario": "Booking a free seat"
+    },
+    {
+      "file": "cinema_01.feature",
+      "scenario": "Cancelling before the showing again",
+      "relatedFile": "cinema_04.feature",
+      "relatedScenario": "Seat already taken"
+    },
+    {
+      "file": "cinema_04.feature",
+      "scenario": "Booking a free seat",
+      "relatedFile": "cinema_04.feature",
+      "relatedScenario": "Seat already taken"
+    },
+    {
+      "file": "gym_01.feature",
+      "scenario": "Joining a class with space",
+      "relatedFile": "gym_01.feature",
+      "relatedScenario": "Joining a full class"
+    },
+    {
+      "file": "gym_01.feature",
+      "scenario": "Joining a class with space",
+      "relatedFile": "gym_02.feature",
+      "relatedScenario": "Frozen membership"
+    },
+    {
+      "file": "gym_01.feature",
+      "scenario": "Joining a class with space",
+      "relatedFile": "gym_02.feature",
+      "relatedScenario": "Frozen membership again"
+    },
+    {
+      "file": "gym_01.feature",
+      "scenario": "Joining a full class",
+      "relatedFile": "gym_02.feature",
+      "relatedScenario": "Frozen membership"
+    },
+    {
+      "file": "gym_01.feature",
+      "scenario": "Joining a full class",
+      "relatedFile": "gym_02.feature",
+      "relatedScenario": "Frozen membership again"
+    },
+    {
+      "file": "gym_02.feature",
+      "scenario": "Frozen membership",
+      "relatedFile": "gym_02.feature",
+      "relatedScenario": "Frozen membership again"
+    },
+    {
+      "file": "hotel_03.feature",
+      "scenario": "Reserving a double room",
+      "relatedFile": "hotel_03.feature",
+      "relatedScenario": "No rooms left"
+    },
+    {
+      "file": "hotel_03.feature",
+      "scenario": "Reserving a double room",
+      "relatedFile": "hotel_04.feature",
+      "relatedScenario": "Cancelling inside 24 hours"
+    },
+    {
+      "file": "hotel_03.feature",
+      "scenario": "Reserving a double room",
+      "relatedFile": "hotel_04.feature",
+      "relatedScenario": "Cancelling inside 24 hours again"
+    },
+    {
+      "file": "hotel_03.feature",
+      "scenario": "No rooms left",
+      "relatedFile": "hotel_04.feature",
+      "relatedScenario": "Cancelling inside 24 hours"
+    },
+    {
+      "file": "hotel_03.feature",
+      "scenario": "No rooms left",
+      "relatedFile": "hotel_04.feature",
+      "relatedScenario": "Cancelling inside 24 hours again"
+    },
+    {
+      "file": "hotel_04.feature",
+      "scenario": "Cancelling inside 24 hours",
+      "relatedFile": "hotel_04.feature",
+      "relatedScenario": "Cancelling inside 24 hours again"
+    },
+    {
+      "file": "library_03.feature",
+      "scenario": "Reserving a loaned book",
+      "relatedFile": "library_03.feature",
+      "relatedScenario": "Reserving a loaned book again"
+    },
+    {
+      "file": "library_03.feature",
+      "scenario": "Reserving a loaned book",
+      "relatedFile": "library_05.feature",
+      "relatedScenario": "Borrowing an available book"
+    },
+    {
+      "file": "library_03.feature",
+      "scenario": "Reserving a loaned book",
+      "relatedFile": "library_05.feature",
+      "relatedScenario": "Loan limit reached"
+    },
+    {
+      "file": "library_03.feature",
+      "scenario": "Reserving a loaned book again",
+      "relatedFile": "library_05.feature",
+      "relatedScenario": "Borrowing an available book"
+    },
+    {
+      "file": "library_03.feature",
+      "scenario": "Reserving a loaned book again",
+      "relatedFile": "library_05.feature",
+      "relatedScenario": "Loan limit reached"
+    },
+    {
+      "file": "library_05.feature",
+      "scenario": "Borrowing an available book",
+      "relatedFile": "library_05.feature",
+      "relatedScenario": "Loan limit reached"
+    },
+    {
+      "file": "parcel_02.feature",
+      "scenario": "Delivering to a neighbour",
+      "relatedFile": "parcel_02.feature",
+      "relatedScenario": "Redirecting before dispatch"
+    },
+    {
+      "file": "parcel_02.feature",
+      "scenario": "Delivering to a neighbour",
+      "relatedFile": "parcel_04.feature",
+      "relatedScenario": "Overweight parcel"
+    },
+    {
+      "file": "parcel_02.feature",
+      "scenario": "Delivering to a neighbour",
+      "relatedFile": "parcel_04.feature",
+      "relatedScenario": "Overweight parcel again"
+    },
+    {
+      "file": "parcel_02.feature",
+      "scenario": "Redirecting before dispatch",
+      "relatedFile": "parcel_04.feature",
+      "relatedScenario": "Overweight parcel"
+    },
+    {
+      "file": "parcel_02.feature",
+      "scenario": "Redirecting before dispatch",
+      "relatedFile": "parcel_04.feature",
+      "relatedScenario": "Overweight parcel again"
+    },
+    {
+      "file": "parcel_04.feature",
+      "scenario": "Overweight parcel",
+      "relatedFile": "parcel_04.feature",
+      "relatedScenario": "Overweight parcel again"
+    },
+    {
+      "file": "shop_01.feature",
+      "scenario": "Free delivery threshold",
+      "relatedFile": "shop_01.feature",
+      "relatedScenario": "Expired voucher"
+    },
+    {
+      "file": "shop_01.feature",
+      "scenario": "Free delivery threshold",
+      "relatedFile": "shop_05.feature",
+      "relatedScenario": "Member discount"
+    },
+    {
+      "file": "shop_01.feature",
+      "scenario": "Free delivery threshold",
+      "relatedFile": "shop_05.feature",
+      "relatedScenario": "Member discount again"
+    },
+    {
+      "file": "shop_01.feature",
+      "scenario": "Expired voucher",
+      "relatedFile": "shop_05.feature",
+      "relatedScenario": "Member discount"
+    },
+    {
+      "file": "shop_01.feature",
+      "scenario": "Expired voucher",
+      "relatedFile": "shop_05.feature",
+      "relatedScenario": "Member discount again"
+    },
+    {
+      "file": "shop_05.feature",
+      "scenario": "Member discount",
+      "relatedFile": "shop_05.feature",
+      "relatedScenario": "Member discount again"
+    }
+  ]
+}

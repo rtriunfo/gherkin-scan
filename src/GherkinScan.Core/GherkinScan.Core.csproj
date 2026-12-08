@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Gherkin" Version="43.1.0" />
+  </ItemGroup>
+</Project>

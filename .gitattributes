@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# Feature fixtures are byte-exact (CRLF and BOM cases must survive checkout).
+*.feature -text
+samples/** -text
+tests/GherkinScan.Tests/Fixtures/** -text
