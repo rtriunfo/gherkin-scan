@@ -1,6 +1,7 @@
 using System.Text;
 using GherkinScan.Core;
 using GherkinScan.Core.Reporting;
+using GherkinScan.Core.Rules;
 
 namespace GherkinScan.Tests;
 
@@ -37,9 +38,13 @@ public class LineEndingTests
             temp.WriteBytes(path, [.. Bom, .. Encoding.UTF8.GetBytes(text)]);
         }
 
-        Assert.Equal(
-            ConsoleReport.Render(Scanner.Scan(TestPaths.Corpus)),
-            ConsoleReport.Render(Scanner.Scan(temp.Path)));
+        Assert.Equal(Report(TestPaths.Corpus), Report(temp.Path));
+    }
+
+    private static string Report(string root)
+    {
+        var result = Scanner.Scan(root);
+        return ConsoleReport.Render(result, Analyzer.Analyze(result));
     }
 
     private static FeatureFile Parse(byte[] bytes)

@@ -2,6 +2,7 @@ using System.CommandLine;
 using System.Text;
 using GherkinScan.Core;
 using GherkinScan.Core.Reporting;
+using GherkinScan.Core.Rules;
 
 namespace GherkinScan.Cli;
 
@@ -78,7 +79,8 @@ public static class Cli
             return ExitCodes.BadInput;
         }
 
-        var report = ConsoleReport.Render(result);
+        var violations = Analyzer.Analyze(result);
+        var report = ConsoleReport.Render(result, violations);
         if (outFile is null)
         {
             stdout.Write(report);
