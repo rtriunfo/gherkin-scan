@@ -1,0 +1,181 @@
+using System.Reflection;
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using GherkinScan.Core.Rules;
+
+namespace GherkinScan.Core.Reporting;
+
+/// <summary>
+/// JSON report (schema version 1). Field order is fixed and all lists are sorted, so identical input gives
+/// byte-identical output. The optional <c>timings</c> block is the only part that varies between runs.
+/// </summary>
+public static class JsonReport
+{
+    public const int SchemaVersion = 1;
+
+    public static string ToolVersion { get; } =
+        typeof(JsonReport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
+
+    public static string Render(ReportData data)
+    {
+        using var stream = new MemoryStream();
+        using (var w = new Utf8JsonWriter(stream, new JsonWriterOptions
+        {
+            Indented = true,
+            NewLine = "\n",
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        }))
+        {
+            Write(w, data);
+        }
+
+        return Encoding.UTF8.GetString(stream.ToArray()) + "\n";
+    }
+
+    private static void Write(Utf8JsonWriter w, ReportData d)
+    {
+        w.WriteStartObject();
+        w.WriteNumber("schemaVersion", SchemaVersion);
+        w.WriteString("toolVersion", ToolVersion);
+
+        w.WriteStartObject("summary");
+        w.WriteNumber("files", d.Counts.Files);
+        w.WriteNumber("scenarios", d.Counts.Scenarios);
+        w.WriteNumber("violations", d.Violations.Count);
+        w.WriteNumber("violationsPer100Scenarios", d.ViolationsPer100Scenarios);
+        w.WriteNumber("suppressions", d.Suppressions);
+        w.WriteNumber("parseErrors", d.ParseErrors.Count);
+        w.WriteEndObject();
+
+        w.WriteStartObject("stats");
+        w.WriteStartObject("counts");
+        w.WriteNumber("files", d.Counts.Files);
+        w.WriteNumber("features", d.Counts.Features);
+        w.WriteNumber("rules", d.Counts.Rules);
+        w.WriteNumber("scenarios", d.Counts.Scenarios);
+        w.WriteNumber("scenarioOutlines", d.Counts.ScenarioOutlines);
+        w.WriteNumber("exampleRows", d.Counts.ExampleRows);
+        w.WriteNumber("steps", d.Counts.Steps);
+        w.WriteEndObject();
+        w.WriteStartArray("byRule");
+        foreach (var rule in d.ByRule)
+        {
+            w.WriteStartObject();
+            w.WriteString("rule", rule.Rule);
+            w.WriteNumber("count", rule.Count);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+        w.WriteStartObject("bySeverity");
+        w.WriteNumber("error", d.Errors);
+        w.WriteNumber("warning", d.Warnings);
+        w.WriteNumber("info", d.Info);
+        w.WriteEndObject();
+        w.WriteEndObject();
+
+        w.WriteStartArray("rules");
+        foreach (var rule in d.Rules)
+        {
+            w.WriteStartObject();
+            w.WriteString("id", rule.Id);
+            w.WriteString("severity", rule.Severity?.ToName() ?? "off");
+            w.WriteString("defaultSeverity", rule.DefaultSeverity.ToName());
+            w.WriteString("description", rule.Description);
+            w.WriteString("fix", rule.Fix);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+
+        w.WriteStartArray("files");
+        foreach (var file in d.Files)
+        {
+            w.WriteStartObject();
+            w.WriteString("path", file.Path);
+            w.WriteBoolean("parsed", file.Parsed);
+            w.WriteNumber("scenarios", file.Scenarios);
+            w.WriteNumber("errors", file.Errors);
+            w.WriteNumber("warnings", file.Warnings);
+            w.WriteNumber("info", file.Info);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+
+        w.WriteStartArray("worstFiles");
+        foreach (var file in d.WorstFiles)
+        {
+            w.WriteStartObject();
+            w.WriteString("path", file.Path);
+            w.WriteNumber("errors", file.Errors);
+            w.WriteNumber("warnings", file.Warnings);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+
+        w.WriteStartArray("violations");
+        foreach (var v in d.Violations)
+        {
+            w.WriteStartObject();
+            w.WriteString("id", v.Id);
+            w.WriteString("rule", v.Rule);
+            w.WriteString("severity", v.Severity.ToName());
+            w.WriteString("path", v.Path);
+            w.WriteNumber("line", v.Line);
+            w.WriteString("scenario", v.Scenario);
+            w.WriteString("message", v.Message);
+            if (v.RelatedPath is null)
+            {
+                w.WriteNull("relatedPath");
+            }
+            else
+            {
+                w.WriteString("relatedPath", v.RelatedPath);
+            }
+
+            if (v.RelatedLine is { } relatedLine)
+            {
+                w.WriteNumber("relatedLine", relatedLine);
+            }
+            else
+            {
+                w.WriteNull("relatedLine");
+            }
+
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+
+        w.WriteStartArray("parseErrors");
+        foreach (var e in d.ParseErrors)
+        {
+            w.WriteStartObject();
+            w.WriteString("path", e.Path);
+            w.WriteNumber("line", e.Line);
+            w.WriteString("message", e.Message);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+
+        if (d.Timings is { } t)
+        {
+            w.WriteStartObject("timings");
+            w.WriteNumber("findMs", t.FindMs);
+            w.WriteNumber("parseMs", t.ParseMs);
+            w.WriteNumber("rulesMs", t.RulesMs);
+            w.WriteNumber("totalMs", t.TotalMs);
+            w.WriteString("os", t.Os);
+            w.WriteString("runtime", t.Runtime);
+            w.WriteString("architecture", t.Architecture);
+            w.WriteNumber("processors", t.Processors);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndObject();
+    }
+}

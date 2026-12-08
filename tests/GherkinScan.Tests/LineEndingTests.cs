@@ -41,10 +41,12 @@ public class LineEndingTests
         Assert.Equal(Report(TestPaths.Corpus), Report(temp.Path));
     }
 
+    // Console and JSON together cover counts, violations, lines and violation IDs.
     private static string Report(string root)
     {
-        var result = Scanner.Scan(root);
-        return ConsoleReport.Render(result, Analyzer.Analyze(result));
+        var scan = Scanner.Scan(root);
+        var data = ReportData.Build(scan, Analyzer.Analyze(scan));
+        return ConsoleReport.Render(data, maxListed: 0) + JsonReport.Render(data);
     }
 
     private static FeatureFile Parse(byte[] bytes)

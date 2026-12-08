@@ -144,7 +144,10 @@ public static class FeatureFileParser
 
         var tags = inheritedTags
             .Concat(TagNames(scenario.Tags))
-            .Concat(examples.SelectMany(e => TagNames(e.Tags)))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        var examplesTags = examples
+            .SelectMany(e => TagNames(e.Tags))
             .Distinct(StringComparer.Ordinal)
             .ToList();
 
@@ -161,6 +164,7 @@ public static class FeatureFileParser
             isOutline,
             ruleName,
             tags,
+            examplesTags,
             backgroundSteps,
             steps,
             exampleRows);

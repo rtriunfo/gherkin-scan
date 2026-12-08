@@ -14,17 +14,12 @@ public class RatingsTests
     /// <summary>Rules implemented so far. Widen as milestones add rules.</summary>
     private static readonly string[] ImplementedRules = ["GS001", "GS002", "GS003", "GS004", "GS005"];
 
-    /// <summary>Files whose expectations depend on features not built yet, with the reason. Empty by milestone 3.</summary>
-    private static readonly Dictionary<string, string> Deferred = new(StringComparer.Ordinal)
-    {
-        ["clinic_01.feature"] = "expects GS003 to be suppressed by @scan-ignore:GS003 (suppressions arrive in milestone 3)",
-    };
 
     [Fact]
     public void Rule_hits_per_file_match_ratings()
     {
         var expected = LoadExpected();
-        var violations = Analyzer.Analyze(Scanner.Scan(TestPaths.Corpus));
+        var violations = Analyzer.Analyze(Scanner.Scan(TestPaths.Corpus)).Violations;
         var actual = violations
             .Where(v => ImplementedRules.Contains(v.Rule))
             .GroupBy(v => (v.Path, v.Rule))
@@ -33,11 +28,6 @@ public class RatingsTests
         var differences = new StringBuilder();
         foreach (var (file, rules) in expected.OrderBy(p => p.Key, StringComparer.Ordinal))
         {
-            if (Deferred.ContainsKey(file))
-            {
-                continue;
-            }
-
             foreach (var rule in ImplementedRules)
             {
                 var want = rules.GetValueOrDefault(rule);
@@ -50,6 +40,7 @@ public class RatingsTests
         }
 
         Assert.True(differences.Length == 0, "Rule hits differ from ratings.json:\n" + differences);
+        Assert.NotEmpty(actual);
     }
 
     private static Dictionary<string, Dictionary<string, int>> LoadExpected()

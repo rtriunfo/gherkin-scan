@@ -1,4 +1,5 @@
 using GherkinScan.Core;
+using GherkinScan.Core.Configuration;
 using GherkinScan.Core.Rules;
 
 namespace GherkinScan.Tests;
@@ -7,15 +8,18 @@ public class ScenarioRuleTests
 {
     private static readonly string RulesFolder = Path.Combine(TestPaths.Fixtures, "rules");
 
-    private static IReadOnlyList<Violation> Analyze(string fixture, RuleOptions? options = null)
+    private static IReadOnlyList<Violation> Analyze(string fixture, ScanConfig? config = null)
     {
         var (file, errors) = FeatureFileParser.ParseFile(RulesFolder, fixture);
         Assert.Empty(errors);
-        return Analyzer.Analyze(new ScanResult([file!], []), options);
+        return Analyzer.Analyze(new ScanResult([file!], []), config).Violations;
     }
 
-    private static int[] Lines(string fixture, string rule, RuleOptions? options = null) =>
-        Analyze(fixture, options).Where(v => v.Rule == rule).Select(v => v.Line).ToArray();
+    private static int[] Lines(string fixture, string rule, ScanConfig? config = null) =>
+        Analyze(fixture, config).Where(v => v.Rule == rule).Select(v => v.Line).ToArray();
+
+    private static ScanConfig MaxSteps(int max) =>
+        ScanConfig.Parse($$"""{ "rules": { "GS005": { "maxSteps": {{max}} } } }""");
 
     [Theory]
     [InlineData("GS001", "GS001_fail.feature", new[] { 3 })]
@@ -57,15 +61,15 @@ public class ScenarioRuleTests
     [Fact]
     public void GS005_limit_is_configurable()
     {
-        Assert.Equal([8], Lines("GS005_pass.feature", "GS005", new RuleOptions(MaxSteps: 7)));
-        Assert.Empty(Lines("GS005_fail.feature", "GS005", new RuleOptions(MaxSteps: 9)));
+        Assert.Equal([8], Lines("GS005_pass.feature", "GS005", MaxSteps(7)));
+        Assert.Empty(Lines("GS005_fail.feature", "GS005", MaxSteps(9)));
     }
 
     [Fact]
     public void Each_rule_reports_at_most_once_per_scenario()
     {
         var corpus = Scanner.Scan(TestPaths.Corpus);
-        var violations = Analyzer.Analyze(corpus);
+        var violations = Analyzer.Analyze(corpus).Violations;
 
         Assert.All(
             violations.GroupBy(v => (v.Path, v.Scenario, v.Rule)),

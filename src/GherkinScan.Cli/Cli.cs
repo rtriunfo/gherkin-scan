@@ -1,6 +1,8 @@
 using System.CommandLine;
+using System.Diagnostics;
 using System.Text;
 using GherkinScan.Core;
+using GherkinScan.Core.Configuration;
 using GherkinScan.Core.Reporting;
 using GherkinScan.Core.Rules;
 
@@ -18,11 +20,22 @@ public static class Cli
 {
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
 
+    private sealed record Settings(
+        string? Path,
+        string Format,
+        string? OutFile,
+        string? ConfigFile,
+        string FailOn,
+        int MaxListed,
+        bool Timings,
+        bool ListRules);
+
     public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
     {
-        var pathArgument = new Argument<string>("path")
+        var pathArgument = new Argument<string?>("path")
         {
             Description = "Folder to scan for .feature files (searched recursively).",
+            Arity = ArgumentArity.ZeroOrOne,
         };
 
         var formatOption = new Option<string>("--format")
@@ -30,11 +43,46 @@ public static class Cli
             Description = "Output format.",
             DefaultValueFactory = _ => "console",
         };
-        formatOption.AcceptOnlyFromAmong("console");
+        formatOption.AcceptOnlyFromAmong("console", "json");
 
         var outOption = new Option<string?>("--out")
         {
             Description = "Write the report to this file instead of stdout.",
+        };
+
+        var configOption = new Option<string?>("--config")
+        {
+            Description = $"Config file. Defaults to {ScanConfig.DefaultFileName} in <path>, if present.",
+        };
+
+        var failOnOption = new Option<string>("--fail-on")
+        {
+            Description = "Exit with code 1 when any violation is at or above this severity.",
+            DefaultValueFactory = _ => "none",
+        };
+        failOnOption.AcceptOnlyFromAmong("none", "info", "warning", "error");
+
+        var maxListedOption = new Option<int>("--max-listed")
+        {
+            Description = "Console only: how many violations to list individually (0 lists all).",
+            DefaultValueFactory = _ => ConsoleReport.DefaultMaxListed,
+        };
+        maxListedOption.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<int>() < 0)
+            {
+                result.AddError("--max-listed must be 0 or more.");
+            }
+        });
+
+        var timingsOption = new Option<bool>("--timings")
+        {
+            Description = "Include elapsed times and machine details. Output then differs between runs.",
+        };
+
+        var listRulesOption = new Option<bool>("--list-rules")
+        {
+            Description = "List the rules, their severity (after --config) and fix text, then exit.",
         };
 
         var root = new RootCommand("Reports statistics and rule violations for Gherkin feature files.")
@@ -42,11 +90,23 @@ public static class Cli
             pathArgument,
             formatOption,
             outOption,
+            configOption,
+            failOnOption,
+            maxListedOption,
+            timingsOption,
+            listRulesOption,
         };
 
-        root.SetAction(parseResult => Scan(
-            parseResult.GetValue(pathArgument)!,
-            parseResult.GetValue(outOption),
+        root.SetAction(parseResult => Execute(
+            new Settings(
+                parseResult.GetValue(pathArgument),
+                parseResult.GetValue(formatOption)!,
+                parseResult.GetValue(outOption),
+                parseResult.GetValue(configOption),
+                parseResult.GetValue(failOnOption)!,
+                parseResult.GetValue(maxListedOption),
+                parseResult.GetValue(timingsOption),
+                parseResult.GetValue(listRulesOption)),
             stdout,
             stderr));
 
@@ -64,41 +124,132 @@ public static class Cli
         return parsed.Invoke(new InvocationConfiguration { Output = stdout, Error = stderr });
     }
 
-    private static int Scan(string path, string? outFile, TextWriter stdout, TextWriter stderr)
+    private static int Execute(Settings settings, TextWriter stdout, TextWriter stderr)
     {
-        if (!Directory.Exists(path))
-        {
-            stderr.WriteLine($"Folder not found: {path}");
-            return ExitCodes.BadInput;
-        }
+        var clock = Stopwatch.StartNew();
 
-        var result = Scanner.Scan(path);
-        if (result.FilesFound == 0)
+        if (settings.ListRules)
         {
-            stderr.WriteLine($"No .feature files found under: {path}");
-            return ExitCodes.BadInput;
-        }
-
-        var violations = Analyzer.Analyze(result);
-        var report = ConsoleReport.Render(result, violations);
-        if (outFile is null)
-        {
-            stdout.Write(report);
-        }
-        else
-        {
-            try
+            if (!TryLoadConfig(settings.ConfigFile, null, stderr, out var listConfig))
             {
-                File.WriteAllText(outFile, report, Utf8NoBom);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                stderr.WriteLine($"Cannot write {outFile}: {ex.Message}");
                 return ExitCodes.BadInput;
             }
+
+            return Emit(ConsoleReport.RenderRules(Analyzer.EffectiveRules(listConfig)), settings.OutFile, stdout, stderr);
         }
 
-        return result.ParseErrors.Count > 0 ? ExitCodes.ParseErrors : ExitCodes.Ok;
+        if (settings.Path is null)
+        {
+            stderr.WriteLine("Required argument missing: <path>.");
+            return ExitCodes.BadInput;
+        }
+
+        if (!Directory.Exists(settings.Path))
+        {
+            stderr.WriteLine($"Folder not found: {settings.Path}");
+            return ExitCodes.BadInput;
+        }
+
+        if (!TryLoadConfig(settings.ConfigFile, settings.Path, stderr, out var config))
+        {
+            return ExitCodes.BadInput;
+        }
+
+        var scan = Scanner.Scan(settings.Path, config);
+        if (scan.FilesFound == 0)
+        {
+            var excluded = config.Exclude.Count > 0 ? " (after config exclusions)" : "";
+            stderr.WriteLine($"No .feature files found under: {settings.Path}{excluded}");
+            return ExitCodes.BadInput;
+        }
+
+        var analysis = Analyzer.Analyze(scan, config);
+        var timings = settings.Timings ? RunTimings.From(scan, analysis, clock.Elapsed) : null;
+        var data = ReportData.Build(scan, analysis, timings);
+
+        var report = settings.Format == "json"
+            ? JsonReport.Render(data)
+            : ConsoleReport.Render(data, settings.MaxListed);
+
+        var written = Emit(report, settings.OutFile, stdout, stderr);
+        if (written != ExitCodes.Ok)
+        {
+            return written;
+        }
+
+        if (scan.ParseErrors.Count > 0)
+        {
+            return ExitCodes.ParseErrors;
+        }
+
+        return Breaches(analysis.Violations, settings.FailOn) ? ExitCodes.ThresholdBreached : ExitCodes.Ok;
+    }
+
+    private static bool Breaches(IReadOnlyList<Violation> violations, string failOn)
+    {
+        Severity? threshold = failOn switch
+        {
+            "info" => Severity.Info,
+            "warning" => Severity.Warning,
+            "error" => Severity.Error,
+            _ => null,
+        };
+
+        return threshold is { } t && violations.Any(v => v.Severity >= t);
+    }
+
+    /// <summary>Loads --config, or gherkinscan.json from the scanned folder when present, or the defaults.</summary>
+    private static bool TryLoadConfig(string? configFile, string? scanRoot, TextWriter stderr, out ScanConfig config)
+    {
+        config = ScanConfig.Default;
+        string? path = configFile;
+        if (path is null && scanRoot is not null)
+        {
+            var candidate = Path.Combine(scanRoot, ScanConfig.DefaultFileName);
+            path = File.Exists(candidate) ? candidate : null;
+        }
+
+        if (path is null)
+        {
+            return true;
+        }
+
+        if (!File.Exists(path))
+        {
+            stderr.WriteLine($"Config file not found: {path}");
+            return false;
+        }
+
+        try
+        {
+            config = ScanConfig.Load(path);
+            return true;
+        }
+        catch (ConfigException ex)
+        {
+            stderr.WriteLine($"Bad config {path}: {ex.Message}");
+            return false;
+        }
+    }
+
+    private static int Emit(string text, string? outFile, TextWriter stdout, TextWriter stderr)
+    {
+        if (outFile is null)
+        {
+            stdout.Write(text);
+            return ExitCodes.Ok;
+        }
+
+        try
+        {
+            File.WriteAllText(outFile, text, Utf8NoBom);
+            return ExitCodes.Ok;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            stderr.WriteLine($"Cannot write {outFile}: {ex.Message}");
+            return ExitCodes.BadInput;
+        }
     }
 
     /// <summary>Stdout as UTF-8 without BOM and with LF line endings, on every OS.</summary>

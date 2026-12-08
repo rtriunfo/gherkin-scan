@@ -23,6 +23,7 @@ public sealed record ScenarioInfo(
     bool IsOutline,
     string? RuleName,
     IReadOnlyList<string> Tags,
+    IReadOnlyList<string> ExamplesTags,
     IReadOnlyList<StepInfo> BackgroundSteps,
     IReadOnlyList<StepInfo> Steps,
     int ExampleRows);
@@ -39,9 +40,19 @@ public sealed record FeatureFile(
 /// <summary>Line is 0 when the problem applies to the whole file (for example, invalid UTF-8).</summary>
 public sealed record ParseError(string Path, int Line, string Message);
 
+/// <summary>Elapsed time per phase. Only reported when timings are requested, since they vary per run.</summary>
+public sealed record ScanTimings(TimeSpan Find, TimeSpan Parse)
+{
+    public static ScanTimings None { get; } = new(TimeSpan.Zero, TimeSpan.Zero);
+}
+
 public sealed record ScanResult(
     IReadOnlyList<FeatureFile> Files,
-    IReadOnlyList<ParseError> ParseErrors)
+    IReadOnlyList<ParseError> ParseErrors,
+    ScanTimings? Timings = null)
 {
-    public int FilesFound => Files.Count + ParseErrors.Select(e => e.Path).Distinct(StringComparer.Ordinal).Count();
+    public int FilesFound => FailedPaths.Count + Files.Count;
+
+    public IReadOnlyList<string> FailedPaths { get; } =
+        ParseErrors.Select(e => e.Path).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
 }

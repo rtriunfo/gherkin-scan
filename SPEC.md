@@ -54,16 +54,19 @@ This tool has its own git repo. It is never added to the project being scanned.
 ```
 gherkin-scan <path> [--format console|json|markdown|tasks] [--out <file>]
              [--config <file>] [--fail-on none|info|warning|error]
-             [--max-tasks <n>] [--no-unicode]
-gherkin-scan --list-rules
+             [--max-tasks <n>] [--max-listed <n>] [--no-unicode] [--timings]
+gherkin-scan --list-rules [--config <file>]
 ```
 
-Defaults: `--format console`, `--fail-on none`, config `gherkinscan.json` in `<path>` if present. Without `--out`, every format writes to stdout.
+Defaults: `--format console`, `--fail-on none`, `--max-listed 100`, config `gherkinscan.json` in `<path>` if present. Without `--out`, every format writes to stdout.
+
+- `--max-listed <n>`: console only; how many violations to list individually (0 lists all). Totals always cover every violation.
+- `--timings`: adds elapsed milliseconds per phase (find, parse, rules, total) and the machine details (OS, runtime, architecture, processor count) to the console and JSON output, for tracking in CI. Off by default, because it makes output differ between runs.
 
 File discovery:
 
 - Search recursively; skip `bin`, `obj`, `.git` and `node_modules`; do not follow symlinks.
-- `exclude` globs are matched against the path relative to `<path>`, with forward slashes, case-sensitively on every OS.
+- `exclude` globs are matched against the path relative to `<path>`, with forward slashes, case-sensitively on every OS. Supported: `**` (any number of folders, including none), `*` (within one folder name) and `?` (one character).
 - Files excluded by config do not count as found.
 - A file that cannot be read or is not valid UTF-8 is reported as a parse error.
 
@@ -76,7 +79,7 @@ File discovery:
 
 If both 1 and 3 apply, return 3. If every file fails to parse, return 3.
 
-`--list-rules` prints each rule's ID, default severity, short description and fix text, then exits 0.
+`--list-rules` prints each rule's ID, severity (after `--config`), short description and fix text, then exits 0.
 
 ## 4. Statistics
 
@@ -150,7 +153,7 @@ Suppression:
 {
   "schemaVersion": 1,
   "toolVersion": "1.0.0",
-  "summary": { "files": 0, "scenarios": 0, "violations": 0, "violationsPer100Scenarios": 0, "suppressions": 0 },
+  "summary": { "files": 0, "scenarios": 0, "violations": 0, "violationsPer100Scenarios": 0, "suppressions": 0, "parseErrors": 0 },
   "stats": {
     "counts": { "files": 0, "features": 0, "rules": 0, "scenarios": 0, "scenarioOutlines": 0, "exampleRows": 0, "steps": 0 },
     "stepsPerScenario": { "mean": 0, "median": 0, "p95": 0, "max": 0, "histogram": { "1-3": 0, "4-6": 0, "7-8": 0, "9-12": 0, "13+": 0 } },
@@ -159,18 +162,20 @@ Suppression:
     "byRule": [ { "rule": "GS001", "count": 0 } ],
     "bySeverity": { "error": 0, "warning": 0, "info": 0 }
   },
-  "rules": [ { "id": "GS001", "severity": "error", "description": "", "fix": "" } ],
-  "files": [ { "path": "", "scenarios": 0, "errors": 0, "warnings": 0, "info": 0 } ],
+  "rules": [ { "id": "GS001", "severity": "error", "defaultSeverity": "error", "description": "", "fix": "" } ],
+  "files": [ { "path": "", "parsed": true, "scenarios": 0, "errors": 0, "warnings": 0, "info": 0 } ],
   "worstFiles": [ { "path": "", "errors": 0, "warnings": 0 } ],
   "violations": [
     { "id": "", "rule": "GS003", "severity": "warning", "path": "", "line": 0, "scenario": "", "message": "", "relatedPath": null, "relatedLine": null }
   ],
-  "parseErrors": [ { "path": "", "line": 0, "message": "" } ]
+  "parseErrors": [ { "path": "", "line": 0, "message": "" } ],
+  "timings": { "findMs": 0, "parseMs": 0, "rulesMs": 0, "totalMs": 0, "os": "", "runtime": "", "architecture": "", "processors": 0 }
 }
 ```
 
 - Paths are relative to `<path>` with forward slashes. `files` lists every scanned file, including clean ones.
-- Ordering is stable, so identical input gives byte-identical output. No timestamps, durations, absolute paths or machine-specific values. Snapshot tests ignore `toolVersion`.
+- Ordering is stable, so identical input gives byte-identical output. No timestamps, durations, absolute paths or machine-specific values, except in `timings`, which appears only with `--timings`. Snapshot tests ignore `toolVersion`.
+- `rules` lists every rule with its configured severity (`off` if disabled). A file that failed to parse appears in `files` with `parsed: false`.
 - Violation `id` is stable: `T-<rule>-<first 8 hex of SHA-256 of path>-<line>`.
 
 ### Console

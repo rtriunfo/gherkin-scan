@@ -1,0 +1,1208 @@
+{
+  "schemaVersion": 1,
+  "toolVersion": "*",
+  "summary": {
+    "files": 34,
+    "scenarios": 132,
+    "violations": 72,
+    "violationsPer100Scenarios": 54.55,
+    "suppressions": 1,
+    "parseErrors": 0
+  },
+  "stats": {
+    "counts": {
+      "files": 34,
+      "features": 34,
+      "rules": 1,
+      "scenarios": 132,
+      "scenarioOutlines": 1,
+      "exampleRows": 3,
+      "steps": 512
+    },
+    "byRule": [
+      {
+        "rule": "GS001",
+        "count": 6
+      },
+      {
+        "rule": "GS002",
+        "count": 6
+      },
+      {
+        "rule": "GS003",
+        "count": 42
+      },
+      {
+        "rule": "GS004",
+        "count": 6
+      },
+      {
+        "rule": "GS005",
+        "count": 12
+      }
+    ],
+    "bySeverity": {
+      "error": 12,
+      "warning": 60,
+      "info": 0
+    }
+  },
+  "rules": [
+    {
+      "id": "GS001",
+      "severity": "error",
+      "defaultSeverity": "error",
+      "description": "Scenario has no Then.",
+      "fix": "Add a Then step that states the observable business outcome."
+    },
+    {
+      "id": "GS002",
+      "severity": "error",
+      "defaultSeverity": "error",
+      "description": "Scenario has no When.",
+      "fix": "Add a single When step for the action or event under test."
+    },
+    {
+      "id": "GS003",
+      "severity": "warning",
+      "defaultSeverity": "warning",
+      "description": "More than one When action (including And/But after When).",
+      "fix": "Keep one action per scenario: move earlier actions into Given as state, or split the scenario."
+    },
+    {
+      "id": "GS004",
+      "severity": "warning",
+      "defaultSeverity": "warning",
+      "description": "Given or When appears after Then.",
+      "fix": "Order steps Given, When, Then; split the scenario if it tests several behaviours."
+    },
+    {
+      "id": "GS005",
+      "severity": "warning",
+      "defaultSeverity": "warning",
+      "description": "More than 8 steps, excluding Background.",
+      "fix": "Shorten the scenario: hide setup detail behind declarative Given steps or split it."
+    }
+  ],
+  "files": [
+    {
+      "path": "bank_01.feature",
+      "parsed": true,
+      "scenarios": 1,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0
+    },
+    {
+      "path": "cinema_01.feature",
+      "parsed": true,
+      "scenarios": 5,
+      "errors": 2,
+      "warnings": 4,
+      "info": 0
+    },
+    {
+      "path": "cinema_02.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 1,
+      "info": 0
+    },
+    {
+      "path": "cinema_03.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0
+    },
+    {
+      "path": "cinema_04.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 3,
+      "info": 0
+    },
+    {
+      "path": "cinema_05.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 2,
+      "info": 0
+    },
+    {
+      "path": "clinic_01.feature",
+      "parsed": true,
+      "scenarios": 1,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0
+    },
+    {
+      "path": "gym_01.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 3,
+      "info": 0
+    },
+    {
+      "path": "gym_02.feature",
+      "parsed": true,
+      "scenarios": 5,
+      "errors": 2,
+      "warnings": 4,
+      "info": 0
+    },
+    {
+      "path": "gym_03.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 1,
+      "info": 0
+    },
+    {
+      "path": "gym_04.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0
+    },
+    {
+      "path": "gym_05.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 2,
+      "info": 0
+    },
+    {
+      "path": "hotel_01.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0
+    },
+    {
+      "path": "hotel_02.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 2,
+      "info": 0
+    },
+    {
+      "path": "hotel_03.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 3,
+      "info": 0
+    },
+    {
+      "path": "hotel_04.feature",
+      "parsed": true,
+      "scenarios": 5,
+      "errors": 2,
+      "warnings": 4,
+      "info": 0
+    },
+    {
+      "path": "hotel_05.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 1,
+      "info": 0
+    },
+    {
+      "path": "library_01.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 2,
+      "info": 0
+    },
+    {
+      "path": "library_02.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0
+    },
+    {
+      "path": "library_03.feature",
+      "parsed": true,
+      "scenarios": 5,
+      "errors": 2,
+      "warnings": 4,
+      "info": 0
+    },
+    {
+      "path": "library_04.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 1,
+      "info": 0
+    },
+    {
+      "path": "library_05.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 3,
+      "info": 0
+    },
+    {
+      "path": "museum_01.feature",
+      "parsed": true,
+      "scenarios": 2,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0
+    },
+    {
+      "path": "parcel_01.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 1,
+      "info": 0
+    },
+    {
+      "path": "parcel_02.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 3,
+      "info": 0
+    },
+    {
+      "path": "parcel_03.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 2,
+      "info": 0
+    },
+    {
+      "path": "parcel_04.feature",
+      "parsed": true,
+      "scenarios": 5,
+      "errors": 2,
+      "warnings": 4,
+      "info": 0
+    },
+    {
+      "path": "parcel_05.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0
+    },
+    {
+      "path": "shop_01.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 3,
+      "info": 0
+    },
+    {
+      "path": "shop_02.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0
+    },
+    {
+      "path": "shop_03.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 2,
+      "info": 0
+    },
+    {
+      "path": "shop_04.feature",
+      "parsed": true,
+      "scenarios": 4,
+      "errors": 0,
+      "warnings": 1,
+      "info": 0
+    },
+    {
+      "path": "shop_05.feature",
+      "parsed": true,
+      "scenarios": 5,
+      "errors": 2,
+      "warnings": 4,
+      "info": 0
+    },
+    {
+      "path": "vending_01.feature",
+      "parsed": true,
+      "scenarios": 2,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0
+    }
+  ],
+  "worstFiles": [
+    {
+      "path": "cinema_01.feature",
+      "errors": 2,
+      "warnings": 4
+    },
+    {
+      "path": "gym_02.feature",
+      "errors": 2,
+      "warnings": 4
+    },
+    {
+      "path": "hotel_04.feature",
+      "errors": 2,
+      "warnings": 4
+    },
+    {
+      "path": "library_03.feature",
+      "errors": 2,
+      "warnings": 4
+    },
+    {
+      "path": "parcel_04.feature",
+      "errors": 2,
+      "warnings": 4
+    },
+    {
+      "path": "shop_05.feature",
+      "errors": 2,
+      "warnings": 4
+    },
+    {
+      "path": "cinema_04.feature",
+      "errors": 0,
+      "warnings": 3
+    },
+    {
+      "path": "gym_01.feature",
+      "errors": 0,
+      "warnings": 3
+    },
+    {
+      "path": "hotel_03.feature",
+      "errors": 0,
+      "warnings": 3
+    },
+    {
+      "path": "library_05.feature",
+      "errors": 0,
+      "warnings": 3
+    }
+  ],
+  "violations": [
+    {
+      "id": "T-GS003-30604a4f-7",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "cinema_01.feature",
+      "line": 7,
+      "scenario": "Booking a free seat",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS004-30604a4f-7",
+      "rule": "GS004",
+      "severity": "warning",
+      "path": "cinema_01.feature",
+      "line": 7,
+      "scenario": "Booking a free seat",
+      "message": "When step appears after Then.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS001-30604a4f-11",
+      "rule": "GS001",
+      "severity": "error",
+      "path": "cinema_01.feature",
+      "line": 11,
+      "scenario": "Seat already taken",
+      "message": "Scenario has no Then step, so it checks no outcome.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS002-30604a4f-15",
+      "rule": "GS002",
+      "severity": "error",
+      "path": "cinema_01.feature",
+      "line": 15,
+      "scenario": "Child ticket for restricted film",
+      "message": "Scenario has no When step, so the behaviour under test is unclear.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-30604a4f-22",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "cinema_01.feature",
+      "line": 22,
+      "scenario": "Cancelling before the showing",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-30604a4f-28",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "cinema_01.feature",
+      "line": 28,
+      "scenario": "Cancelling before the showing again",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-1230cfe2-21",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "cinema_02.feature",
+      "line": 21,
+      "scenario": "Cancelling before the showing",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-6eef60e4-6",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "cinema_04.feature",
+      "line": 6,
+      "scenario": "Booking a free seat",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-6eef60e4-12",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "cinema_04.feature",
+      "line": 12,
+      "scenario": "Seat already taken",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS005-6eef60e4-15",
+      "rule": "GS005",
+      "severity": "warning",
+      "path": "cinema_04.feature",
+      "line": 15,
+      "scenario": "Child ticket for restricted film",
+      "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-56eb9111-16",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "cinema_05.feature",
+      "line": 16,
+      "scenario": "Child ticket for restricted film",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS005-56eb9111-19",
+      "rule": "GS005",
+      "severity": "warning",
+      "path": "cinema_05.feature",
+      "line": 19,
+      "scenario": "Cancelling before the showing",
+      "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-ef64a920-6",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "gym_01.feature",
+      "line": 6,
+      "scenario": "Joining a class with space",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-ef64a920-12",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "gym_01.feature",
+      "line": 12,
+      "scenario": "Joining a full class",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS005-ef64a920-15",
+      "rule": "GS005",
+      "severity": "warning",
+      "path": "gym_01.feature",
+      "line": 15,
+      "scenario": "Late cancellation",
+      "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-c634bb32-7",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "gym_02.feature",
+      "line": 7,
+      "scenario": "Joining a class with space",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS004-c634bb32-7",
+      "rule": "GS004",
+      "severity": "warning",
+      "path": "gym_02.feature",
+      "line": 7,
+      "scenario": "Joining a class with space",
+      "message": "When step appears after Then.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS001-c634bb32-11",
+      "rule": "GS001",
+      "severity": "error",
+      "path": "gym_02.feature",
+      "line": 11,
+      "scenario": "Joining a full class",
+      "message": "Scenario has no Then step, so it checks no outcome.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS002-c634bb32-15",
+      "rule": "GS002",
+      "severity": "error",
+      "path": "gym_02.feature",
+      "line": 15,
+      "scenario": "Late cancellation",
+      "message": "Scenario has no When step, so the behaviour under test is unclear.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-c634bb32-22",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "gym_02.feature",
+      "line": 22,
+      "scenario": "Frozen membership",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-c634bb32-28",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "gym_02.feature",
+      "line": 28,
+      "scenario": "Frozen membership again",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-ab3d0a7b-21",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "gym_03.feature",
+      "line": 21,
+      "scenario": "Frozen membership",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-ba0b9223-16",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "gym_05.feature",
+      "line": 16,
+      "scenario": "Late cancellation",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS005-ba0b9223-19",
+      "rule": "GS005",
+      "severity": "warning",
+      "path": "gym_05.feature",
+      "line": 19,
+      "scenario": "Frozen membership",
+      "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-c52a2b64-16",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "hotel_02.feature",
+      "line": 16,
+      "scenario": "Early check out",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS005-c52a2b64-19",
+      "rule": "GS005",
+      "severity": "warning",
+      "path": "hotel_02.feature",
+      "line": 19,
+      "scenario": "Cancelling inside 24 hours",
+      "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-cba54d9c-6",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "hotel_03.feature",
+      "line": 6,
+      "scenario": "Reserving a double room",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-cba54d9c-12",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "hotel_03.feature",
+      "line": 12,
+      "scenario": "No rooms left",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS005-cba54d9c-15",
+      "rule": "GS005",
+      "severity": "warning",
+      "path": "hotel_03.feature",
+      "line": 15,
+      "scenario": "Early check out",
+      "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-2bb05d50-7",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "hotel_04.feature",
+      "line": 7,
+      "scenario": "Reserving a double room",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS004-2bb05d50-7",
+      "rule": "GS004",
+      "severity": "warning",
+      "path": "hotel_04.feature",
+      "line": 7,
+      "scenario": "Reserving a double room",
+      "message": "When step appears after Then.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS001-2bb05d50-11",
+      "rule": "GS001",
+      "severity": "error",
+      "path": "hotel_04.feature",
+      "line": 11,
+      "scenario": "No rooms left",
+      "message": "Scenario has no Then step, so it checks no outcome.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS002-2bb05d50-15",
+      "rule": "GS002",
+      "severity": "error",
+      "path": "hotel_04.feature",
+      "line": 15,
+      "scenario": "Early check out",
+      "message": "Scenario has no When step, so the behaviour under test is unclear.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-2bb05d50-22",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "hotel_04.feature",
+      "line": 22,
+      "scenario": "Cancelling inside 24 hours",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-2bb05d50-28",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "hotel_04.feature",
+      "line": 28,
+      "scenario": "Cancelling inside 24 hours again",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-e8abefaa-21",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "hotel_05.feature",
+      "line": 21,
+      "scenario": "Cancelling inside 24 hours",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-9d0c87ff-16",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "library_01.feature",
+      "line": 16,
+      "scenario": "Returning a late book",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS005-9d0c87ff-19",
+      "rule": "GS005",
+      "severity": "warning",
+      "path": "library_01.feature",
+      "line": 19,
+      "scenario": "Reserving a loaned book",
+      "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-a18ed5d3-7",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "library_03.feature",
+      "line": 7,
+      "scenario": "Borrowing an available book",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS004-a18ed5d3-7",
+      "rule": "GS004",
+      "severity": "warning",
+      "path": "library_03.feature",
+      "line": 7,
+      "scenario": "Borrowing an available book",
+      "message": "When step appears after Then.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS001-a18ed5d3-11",
+      "rule": "GS001",
+      "severity": "error",
+      "path": "library_03.feature",
+      "line": 11,
+      "scenario": "Loan limit reached",
+      "message": "Scenario has no Then step, so it checks no outcome.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS002-a18ed5d3-15",
+      "rule": "GS002",
+      "severity": "error",
+      "path": "library_03.feature",
+      "line": 15,
+      "scenario": "Returning a late book",
+      "message": "Scenario has no When step, so the behaviour under test is unclear.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-a18ed5d3-22",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "library_03.feature",
+      "line": 22,
+      "scenario": "Reserving a loaned book",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-a18ed5d3-28",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "library_03.feature",
+      "line": 28,
+      "scenario": "Reserving a loaned book again",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-c5bcf5d8-21",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "library_04.feature",
+      "line": 21,
+      "scenario": "Reserving a loaned book",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-b38e855e-6",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "library_05.feature",
+      "line": 6,
+      "scenario": "Borrowing an available book",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-b38e855e-12",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "library_05.feature",
+      "line": 12,
+      "scenario": "Loan limit reached",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS005-b38e855e-15",
+      "rule": "GS005",
+      "severity": "warning",
+      "path": "library_05.feature",
+      "line": 15,
+      "scenario": "Returning a late book",
+      "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-56ed160e-21",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "parcel_01.feature",
+      "line": 21,
+      "scenario": "Overweight parcel",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-fe291242-6",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "parcel_02.feature",
+      "line": 6,
+      "scenario": "Delivering to a neighbour",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-fe291242-12",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "parcel_02.feature",
+      "line": 12,
+      "scenario": "Redirecting before dispatch",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS005-fe291242-15",
+      "rule": "GS005",
+      "severity": "warning",
+      "path": "parcel_02.feature",
+      "line": 15,
+      "scenario": "Redirecting after dispatch",
+      "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-a29d649e-16",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "parcel_03.feature",
+      "line": 16,
+      "scenario": "Redirecting after dispatch",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS005-a29d649e-19",
+      "rule": "GS005",
+      "severity": "warning",
+      "path": "parcel_03.feature",
+      "line": 19,
+      "scenario": "Overweight parcel",
+      "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-76409ddd-7",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "parcel_04.feature",
+      "line": 7,
+      "scenario": "Delivering to a neighbour",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS004-76409ddd-7",
+      "rule": "GS004",
+      "severity": "warning",
+      "path": "parcel_04.feature",
+      "line": 7,
+      "scenario": "Delivering to a neighbour",
+      "message": "When step appears after Then.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS001-76409ddd-11",
+      "rule": "GS001",
+      "severity": "error",
+      "path": "parcel_04.feature",
+      "line": 11,
+      "scenario": "Redirecting before dispatch",
+      "message": "Scenario has no Then step, so it checks no outcome.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS002-76409ddd-15",
+      "rule": "GS002",
+      "severity": "error",
+      "path": "parcel_04.feature",
+      "line": 15,
+      "scenario": "Redirecting after dispatch",
+      "message": "Scenario has no When step, so the behaviour under test is unclear.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-76409ddd-22",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "parcel_04.feature",
+      "line": 22,
+      "scenario": "Overweight parcel",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-76409ddd-28",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "parcel_04.feature",
+      "line": 28,
+      "scenario": "Overweight parcel again",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-9e218dba-6",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "shop_01.feature",
+      "line": 6,
+      "scenario": "Free delivery threshold",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-9e218dba-12",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "shop_01.feature",
+      "line": 12,
+      "scenario": "Expired voucher",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS005-9e218dba-15",
+      "rule": "GS005",
+      "severity": "warning",
+      "path": "shop_01.feature",
+      "line": 15,
+      "scenario": "Out of stock item",
+      "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-935e74d7-16",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "shop_03.feature",
+      "line": 16,
+      "scenario": "Out of stock item",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS005-935e74d7-19",
+      "rule": "GS005",
+      "severity": "warning",
+      "path": "shop_03.feature",
+      "line": 19,
+      "scenario": "Member discount",
+      "message": "Scenario has 9 steps; the limit is 8.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-2f6db1b4-21",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "shop_04.feature",
+      "line": 21,
+      "scenario": "Member discount",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-2f205bba-7",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "shop_05.feature",
+      "line": 7,
+      "scenario": "Free delivery threshold",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS004-2f205bba-7",
+      "rule": "GS004",
+      "severity": "warning",
+      "path": "shop_05.feature",
+      "line": 7,
+      "scenario": "Free delivery threshold",
+      "message": "When step appears after Then.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS001-2f205bba-11",
+      "rule": "GS001",
+      "severity": "error",
+      "path": "shop_05.feature",
+      "line": 11,
+      "scenario": "Expired voucher",
+      "message": "Scenario has no Then step, so it checks no outcome.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS002-2f205bba-15",
+      "rule": "GS002",
+      "severity": "error",
+      "path": "shop_05.feature",
+      "line": 15,
+      "scenario": "Out of stock item",
+      "message": "Scenario has no When step, so the behaviour under test is unclear.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-2f205bba-22",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "shop_05.feature",
+      "line": 22,
+      "scenario": "Member discount",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    },
+    {
+      "id": "T-GS003-2f205bba-28",
+      "rule": "GS003",
+      "severity": "warning",
+      "path": "shop_05.feature",
+      "line": 28,
+      "scenario": "Member discount again",
+      "message": "Scenario has 2 When actions; expected one.",
+      "relatedPath": null,
+      "relatedLine": null
+    }
+  ],
+  "parseErrors": []
+}

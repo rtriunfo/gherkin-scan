@@ -36,12 +36,13 @@ public class ParserTests
     }
 
     [Fact]
-    public void Tags_are_inherited_from_feature_rule_scenario_and_examples()
+    public void Tags_are_inherited_from_feature_and_rule_and_examples_tags_are_kept_separately()
     {
         var file = Parse(TestPaths.Fixtures, "structure.feature");
 
         Assert.Equal(["@feature-tag"], file.Scenarios[0].Tags);
-        Assert.Equal(["@feature-tag", "@rule-tag", "@scenario-tag", "@examples-tag"], file.Scenarios[1].Tags);
+        Assert.Equal(["@feature-tag", "@rule-tag", "@scenario-tag"], file.Scenarios[1].Tags);
+        Assert.Equal(["@examples-tag"], file.Scenarios[1].ExamplesTags);
     }
 
     [Fact]
