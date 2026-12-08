@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test --solution GherkinScan.slnx
+
+      - name: Install (macOS)
+        if: runner.os != 'Windows'
+        run: ./install.sh
+
+      - name: Install (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./install.ps1
+
+      - name: Smoke test the installed tool
+        shell: bash
+        run: |
+          export PATH="$HOME/.dotnet/tools:$PATH"
+          gherkin-scan --list-rules
+          gherkin-scan samples/corpus --format json --timings --out-temp
+          gherkin-scan samples/corpus --format markdown >> "$GITHUB_STEP_SUMMARY"
+          test -f "$HOME/.claude/skills/gherkin-review/SKILL.md"
+          test -f "$HOME/.copilot/skills/gherkin-review/SKILL.md"

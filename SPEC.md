@@ -46,13 +46,13 @@ This tool has its own git repo. It is never added to the project being scanned.
 - Clone, install, then run against any folder: `gherkin-scan <path-to-tests>`
 - Write nothing into the target folder; temporary output goes to the OS temp directory
 - `--config` may point to a config file held outside the target project
-- Provide `install.ps1` and `install.sh` that pack and install (or update) the tool and copy the skill to `~/.copilot/skills/` and `~/.claude/skills/`, so it works while another project is open. `dotnet tool update` does nothing when the version is unchanged, so the scripts uninstall then install.
+- Provide `install.ps1` and `install.sh` that pack and install (or update) the tool and copy the skill to `~/.copilot/skills/` and `~/.claude/skills/`, so it works while another project is open. `dotnet tool update` does nothing when the version is unchanged, and NuGet would reuse its cached copy of an unchanged version, so the scripts pack with a unique `local.<UTC timestamp>` pre-release suffix, uninstall, then install that exact version.
 - The skill takes the target path from the user, defaulting to the open workspace
 
 ## 3. CLI
 
 ```
-gherkin-scan <path> [--format console|json|markdown|tasks] [--out <file>]
+gherkin-scan <path> [--format console|json|markdown|tasks] [--out <file> | --out-temp]
              [--config <file>] [--fail-on none|info|warning|error]
              [--max-tasks <n>] [--max-listed <n>] [--no-unicode] [--timings]
 gherkin-scan --list-rules [--config <file>]
@@ -60,6 +60,7 @@ gherkin-scan --list-rules [--config <file>]
 
 Defaults: `--format console`, `--fail-on none`, `--max-listed 100`, config `gherkinscan.json` in `<path>` if present. Without `--out`, every format writes to stdout.
 
+- `--out-temp`: write the report to `<OS temp>/gherkin-scan/<folder name>-<path hash>.<ext>` and print that path as the only line on stdout. Repeated runs for the same target overwrite the same file. This gives agents a file they can read in parts, with commands that are identical in PowerShell and zsh.
 - `--max-listed <n>`: console only; how many violations to list individually (0 lists all). Totals always cover every violation.
 - `--timings`: adds elapsed milliseconds per phase (find, parse, rules, total) and the machine details (OS, runtime, architecture, processor count) to the console and JSON output, for tracking in CI. Off by default, because it makes output differ between runs.
 
@@ -217,12 +218,12 @@ Trigger: requests to review, audit or improve BDD scenarios or feature files.
 
 Steps:
 
-1. Run `gherkin-scan <path> --format json`, then `--format markdown` and `--format tasks`, reading each from stdout. If it fails to run, stop and report why.
+1. Run `gherkin-scan <path> --format json --out-temp`, then the same with `--format markdown` and `--format tasks`, and read the files whose paths they print. If the tool is missing or exits with code 2, stop and report why.
 2. Report headline statistics exactly as the CLI gives them.
 3. Read the five worst files and three files from `files` with no violations (fewer if unavailable).
 4. Review them for: one behaviour per scenario, declarative business language, meaningful observable outcomes, missing negative or boundary cases, scenario independence.
 5. Output the top five improvements, ordered by impact, each with: evidence (file and line), why it matters, before and after Gherkin.
-6. Write `gherkin-review.md` to a path the user chooses, defaulting to the OS temp directory and never inside the target project. Sections:
+6. Write `gherkin-review.md` to a path the user chooses, defaulting to the folder `--out-temp` wrote to, and never inside the target project. Sections:
    - **Summary**: headline numbers and the Mermaid charts copied verbatim from the CLI's markdown output
    - **Top five improvements**: as in step 5
    - **Tasks**: the CLI's tasks, followed by judgement tasks in the same format with IDs `T-J-<n>` and two extra lines: `confidence` (low, medium, high) and `files read`

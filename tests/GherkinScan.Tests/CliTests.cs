@@ -69,6 +69,26 @@ public class CliTests
     }
 
     [Fact]
+    public void Out_temp_writes_into_the_OS_temp_directory_and_prints_the_path()
+    {
+        var (exit, output, _) = Run(TestPaths.Corpus, "--format", "tasks", "--out-temp");
+
+        var path = output.TrimEnd('\n');
+        Assert.Equal(0, exit);
+        Assert.Single(output.Split('\n', StringSplitOptions.RemoveEmptyEntries));
+        Assert.StartsWith(Path.GetFullPath(Path.GetTempPath()), Path.GetFullPath(path), StringComparison.Ordinal);
+        Assert.EndsWith(".tasks.md", path, StringComparison.Ordinal);
+        Assert.Equal(Run(TestPaths.Corpus, "--format", "tasks").Out, File.ReadAllText(path));
+        Assert.Equal(path, Run(TestPaths.Corpus, "--format", "tasks", "--out-temp").Out.TrimEnd('\n'));
+    }
+
+    [Fact]
+    public void Out_and_out_temp_together_exit_2()
+    {
+        Assert.Equal(2, Run(TestPaths.Corpus, "--out", "x.json", "--out-temp").Exit);
+    }
+
+    [Fact]
     public void Scanning_writes_nothing_into_the_target_folder()
     {
         using var temp = new TempFolder();
@@ -76,6 +96,7 @@ public class CliTests
         var before = Directory.GetFileSystemEntries(temp.Path, "*", SearchOption.AllDirectories);
 
         Run(temp.Path, "--format", "json", "--timings");
+        Run(temp.Path, "--format", "tasks", "--out-temp");
 
         Assert.Equal(before, Directory.GetFileSystemEntries(temp.Path, "*", SearchOption.AllDirectories));
     }

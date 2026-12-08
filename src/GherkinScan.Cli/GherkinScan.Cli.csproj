@@ -3,11 +3,23 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>gherkin-scan</AssemblyName>
     <RootNamespace>GherkinScan.Cli</RootNamespace>
+
+    <!-- dotnet tool packaging -->
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>gherkin-scan</ToolCommandName>
+    <PackageId>gherkin-scan</PackageId>
+    <Description>Deterministic quality scanner for Gherkin .feature files: statistics, rule violations, and Markdown/JSON/task-list reports.</Description>
+    <PackageTags>gherkin;bdd;reqnroll;specflow;cucumber;lint</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)..\..\artifacts</PackageOutputPath>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.CommandLine" Version="2.0.16" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\GherkinScan.Core\GherkinScan.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 </Project>

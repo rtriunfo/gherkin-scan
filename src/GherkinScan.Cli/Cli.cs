@@ -30,7 +30,8 @@ public static class Cli
         bool Timings,
         bool ListRules,
         bool NoUnicode,
-        int MaxTasks);
+        int MaxTasks,
+        bool OutTemp);
 
     public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
     {
@@ -50,6 +51,11 @@ public static class Cli
         var outOption = new Option<string?>("--out")
         {
             Description = "Write the report to this file instead of stdout.",
+        };
+
+        var outTempOption = new Option<bool>("--out-temp")
+        {
+            Description = "Write the report to a file in the OS temp directory and print its path. For agents and scripts.",
         };
 
         var configOption = new Option<string?>("--config")
@@ -110,6 +116,7 @@ public static class Cli
             pathArgument,
             formatOption,
             outOption,
+            outTempOption,
             configOption,
             failOnOption,
             maxListedOption,
@@ -130,7 +137,8 @@ public static class Cli
                 parseResult.GetValue(timingsOption),
                 parseResult.GetValue(listRulesOption),
                 parseResult.GetValue(noUnicodeOption),
-                parseResult.GetValue(maxTasksOption)),
+                parseResult.GetValue(maxTasksOption),
+                parseResult.GetValue(outTempOption)),
             stdout,
             stderr));
 
@@ -151,6 +159,12 @@ public static class Cli
     private static int Execute(Settings settings, TextWriter stdout, TextWriter stderr)
     {
         var clock = Stopwatch.StartNew();
+
+        if (settings.OutTemp && settings.OutFile is not null)
+        {
+            stderr.WriteLine("Use either --out or --out-temp, not both.");
+            return ExitCodes.BadInput;
+        }
 
         if (settings.ListRules)
         {
@@ -199,10 +213,16 @@ public static class Cli
             _ => ConsoleReport.Render(data, settings.MaxListed, unicode: !settings.NoUnicode),
         };
 
-        var written = Emit(report, settings.OutFile, stdout, stderr);
+        var outFile = settings.OutTemp ? TempReportPath(settings.Path, settings.Format) : settings.OutFile;
+        var written = Emit(report, outFile, stdout, stderr);
         if (written != ExitCodes.Ok)
         {
             return written;
+        }
+
+        if (settings.OutTemp)
+        {
+            stdout.WriteLine(outFile);
         }
 
         if (scan.ParseErrors.Count > 0)
@@ -211,6 +231,28 @@ public static class Cli
         }
 
         return Breaches(analysis.Violations, settings.FailOn) ? ExitCodes.ThresholdBreached : ExitCodes.Ok;
+    }
+
+    /// <summary>
+    /// A stable file in the OS temp directory for this target and format, so repeated runs overwrite it:
+    /// &lt;temp&gt;/gherkin-scan/&lt;folder name&gt;-&lt;hash of full path&gt;.&lt;extension&gt;.
+    /// </summary>
+    public static string TempReportPath(string target, string format)
+    {
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(target));
+        var hash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(full)).AsSpan(0, 4));
+        var name = new string(Path.GetFileName(full).Select(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' ? c : '_').ToArray());
+        var extension = format switch
+        {
+            "json" => "json",
+            "markdown" => "md",
+            "tasks" => "tasks.md",
+            _ => "txt",
+        };
+
+        var folder = Path.Combine(Path.GetTempPath(), "gherkin-scan");
+        Directory.CreateDirectory(folder);
+        return Path.Combine(folder, $"{(name.Length == 0 ? "root" : name)}-{hash}.{extension}");
     }
 
     private static bool Breaches(IReadOnlyList<Violation> violations, string failOn)

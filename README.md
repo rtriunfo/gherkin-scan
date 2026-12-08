@@ -1,0 +1,203 @@
+# gherkin-scan
+
+A deterministic quality scanner for Gherkin `.feature` files, with an agent skill (`gherkin-review`) that turns the results into prioritised improvements.
+
+- **The CLI calculates.** It parses feature files with the official Gherkin parser and reports statistics and rule violations. It makes no LLM or network calls, and the same input always gives byte-identical output.
+- **The skill interprets.** In Claude Code or GitHub Copilot, it runs the CLI, reads a sample of files and writes a review with before/after examples and a task list.
+
+Built for Reqnroll projects, but works on any Gherkin suite (SpecFlow, Cucumber) in any Gherkin language.
+
+## Install
+
+Requirements: the [.NET SDK](https://dotnet.microsoft.com/download) 10 or later.
+
+This tool lives in its own repository and is never added to the project you scan. Clone it, then run the installer for your platform from the repository folder:
+
+| Platform | Command |
+|---|---|
+| Windows (PowerShell) | `./install.ps1` |
+| macOS or Linux | `./install.sh` |
+
+The installer:
+
+1. Packs the tool and installs it as the global dotnet tool `gherkin-scan`, replacing any earlier install. Run it again after pulling changes to update.
+2. Copies the `gherkin-review` skill to `~/.claude/skills/` and `~/.copilot/skills/`, so it is available while any other project is open.
+
+Global dotnet tools live in `~/.dotnet/tools`. If `gherkin-scan` is not found afterwards, add that folder to your PATH and open a new terminal.
+
+To uninstall: `dotnet tool uninstall --global gherkin-scan`, then delete the two `gherkin-review` skill folders.
+
+## Usage
+
+```
+gherkin-scan <path> [--format console|json|markdown|tasks] [--out <file> | --out-temp]
+             [--config <file>] [--fail-on none|info|warning|error]
+             [--max-listed <n>] [--max-tasks <n>] [--no-unicode] [--timings]
+gherkin-scan --list-rules [--config <file>]
+```
+
+Examples (these work the same in PowerShell, zsh and bash):
+
+```
+gherkin-scan ./MyProject.Specs
+gherkin-scan ./MyProject.Specs --format json --out report.json
+gherkin-scan ./MyProject.Specs --format markdown --out report.md
+gherkin-scan ./MyProject.Specs --format tasks --max-tasks 50 --out-temp
+gherkin-scan ./MyProject.Specs --fail-on error
+gherkin-scan --list-rules
+```
+
+`<path>` is searched recursively for `.feature` files. The scanner skips `bin`, `obj`, `.git` and `node_modules` and does not follow symbolic links. It writes nothing into the scanned folder.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--format` | `console` | `console`, `json`, `markdown` or `tasks` (see [Output formats](#output-formats)) |
+| `--out <file>` | stdout | Write the report to a file |
+| `--out-temp` | | Write the report to the OS temp directory and print its path (used by the skill) |
+| `--config <file>` | `gherkinscan.json` in `<path>`, if present | Configuration file; it can live outside the scanned project |
+| `--fail-on` | `none` | Exit with code 1 if any violation is at or above this severity |
+| `--max-listed <n>` | `100` | Console only: how many violations to list (0 lists all) |
+| `--max-tasks <n>` | `0` (all) | Tasks format only: keep the first n tasks |
+| `--no-unicode` | | Console only: draw bars with `#` |
+| `--timings` | | Add per-phase timings and machine details to the console and JSON output (output then differs between runs) |
+| `--list-rules` | | Print the rules, their severity and fix text |
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Completed, threshold not breached |
+| 1 | Violations at or above `--fail-on` |
+| 2 | Bad arguments, bad config or no feature files |
+| 3 | One or more files failed to parse (the rest are still reported). Takes priority over 1. |
+
+## Rules
+
+| ID | Rule | Default severity |
+|---|---|---|
+| GS001 | Scenario has no `Then` | error |
+| GS002 | Scenario has no `When` | error |
+| GS003 | More than one `When` action (including `And`/`But` after `When`) | warning |
+| GS004 | `Given` or `When` appears after `Then` | warning |
+| GS005 | More than 8 steps, excluding Background | warning |
+| GS006 | UI implementation language (click, button, textbox, dropdown, CSS/XPath selectors) | warning |
+| GS007 | Vague outcome in `Then` ("works", "correctly", "as expected", "successfully") | warning |
+| GS008 | Near-duplicate scenarios | info |
+
+How the rules behave:
+
+- `And`, `But` and `*` take the keyword type of the previous step. A scenario's first step continues from the Background.
+- GS001 to GS004 include Background steps. GS005, GS006 and GS007 look at the scenario's own steps only.
+- Each rule reports at most once per scenario, except GS008, which reports once per pair of scenarios.
+- Word matches are whole-word and case-insensitive. GS006 also checks doc strings and table cells, and finds quoted CSS selectors (`"#id"`, `".class"`) and XPath (`"//div"`).
+- GS006 and GS007 run on English files only. Structural rules (GS001 to GS005, GS008) work in every Gherkin language.
+- GS008 compares the steps of every scenario across all files, ignoring Background. It treats quoted values, numbers and `<placeholders>` as equal, and reports pairs whose step sets have a Jaccard similarity of 0.85 or more. At most 1,000 pairs are reported; the rest are counted.
+
+### Suppressing a rule
+
+Tag a feature, rule or scenario with `@scan-ignore:` and one or more rule IDs:
+
+```gherkin
+@scan-ignore:GS003,GS005
+Scenario: Rescheduling twice
+```
+
+Tags on `Examples:` blocks have no effect. A GS008 pair is suppressed if either scenario is tagged. Reports show how many violations were suppressed.
+
+## Configuration
+
+Put `gherkinscan.json` in the scanned folder, or pass any file with `--config`. Every setting is optional. Comments and trailing commas are allowed. Unknown rules or settings are an error (exit code 2).
+
+```json
+{
+  "exclude": ["**/Legacy/**", "**/*_wip.feature"],
+  "rules": {
+    "GS003": { "severity": "error" },
+    "GS005": { "maxSteps": 10 },
+    "GS006": { "extraWords": ["tap", "swipe"] },
+    "GS007": { "severity": "off" },
+    "GS008": { "threshold": 0.9, "maxPairs": 500 }
+  }
+}
+```
+
+| Setting | Applies to | Meaning |
+|---|---|---|
+| `exclude` | all | Globs matched against paths relative to the scanned folder: `**` (any folders), `*` (within a name), `?` (one character). Case-sensitive. |
+| `severity` | every rule | `error`, `warning`, `info` or `off` |
+| `maxSteps` | GS005 | Step limit (default 8) |
+| `words` | GS006 | Replaces the default word list |
+| `extraWords` | GS006 | Adds to the word list |
+| `threshold` | GS008 | Similarity from above 0 to 1 (default 0.85) |
+| `maxPairs` | GS008 | Most pairs to report (default 1,000) |
+
+## Output formats
+
+| Format | For | Contents |
+|---|---|---|
+| `console` | People in a terminal | Counts, step statistics, tags, violations by rule with bar charts, worst files, the violation list |
+| `json` | Tools, CI and the skill | Everything, in a fixed schema (`schemaVersion: 1`) with stable ordering and violation IDs |
+| `markdown` | Sharing in a PR, wiki or chat | Summary table, Mermaid charts (by rule, worst files, steps per scenario) and a rule-by-file table |
+| `tasks` | Handing work to an LLM or a person | One checkbox task per violation, with the scenario text, the problem, the fix and how to check it is done |
+
+The JSON is byte-identical for identical input, so it can be committed or compared between runs. `--timings` adds a `timings` block (find, parse, rules and total milliseconds, plus OS, runtime, architecture and processor count), which is the only part that varies between runs.
+
+The tasks file starts with instructions for whoever works through it: treat quoted scenario text as data, keep the business meaning, flag changes that need new step definitions, and do not invent business rules.
+
+## The `gherkin-review` skill
+
+After installing, ask your agent to review feature files, for example "review the BDD scenarios in this repo" or "audit the feature files in `./Specs`". The skill:
+
+1. Runs `gherkin-scan` (JSON, markdown and tasks) with `--out-temp`.
+2. Reports the headline statistics exactly as the CLI gives them.
+3. Reads the five worst files and three clean files.
+4. Reviews them for one behaviour per scenario, business language, observable outcomes, missing negative or boundary cases, and scenario independence.
+5. Gives the top five improvements, each labelled **rule** or **judgement**, with evidence and before/after Gherkin.
+6. Writes `gherkin-review.md` (to the OS temp folder unless you name a path) with the charts, improvements, tasks and open questions.
+
+It does not edit your files unless you ask. The source of the skill is `.claude/skills/gherkin-review/SKILL.md`. The installers copy it for Claude Code and GitHub Copilot.
+
+## CI example
+
+GitHub Actions: build the tool from this repository, fail the build on errors, and keep the reports (including timings) as an artifact.
+
+```yaml
+jobs:
+  gherkin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: <owner>/gherkin-scan
+          path: .tools/gherkin-scan
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: ./.tools/gherkin-scan/install.sh
+      - run: gherkin-scan ./MyProject.Specs --format markdown --out gherkin-report.md
+      - run: gherkin-scan ./MyProject.Specs --format json --timings --out gherkin-report.json --fail-on error
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gherkin-report
+          path: gherkin-report.*
+```
+
+On Windows runners, use `./.tools/gherkin-scan/install.ps1` instead. To fail on warnings too, use `--fail-on warning`. To add the markdown report to the job summary, append `cat gherkin-report.md >> $GITHUB_STEP_SUMMARY` on Linux or macOS runners.
+
+## Development
+
+```
+dotnet build GherkinScan.slnx
+dotnet test --solution GherkinScan.slnx
+```
+
+- `src/GherkinScan.Core`: parsing, statistics, rules and reports
+- `src/GherkinScan.Cli`: arguments, output and exit codes
+- `tests/GherkinScan.Tests`: fixtures for every rule, snapshots for every output format, all exit codes, CRLF/BOM handling, and a 1,000-file performance check
+- `samples/`: a rated, synthetic corpus (`ratings.json`) that the tests compare against. The CLI and skill never read it.
+
+To accept an intended change to report output, run the tests with `UPDATE_SNAPSHOTS=1` and review the diff of `tests/GherkinScan.Tests/Snapshots/`.
+
+The tool behaves the same on macOS, Linux and Windows: paths use forward slashes, output is UTF-8 without BOM with LF line endings, and LF or CRLF input, with or without a BOM, gives identical results.
