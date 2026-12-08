@@ -220,13 +220,13 @@ Steps:
 
 1. Run `gherkin-scan <path> --format json --out-temp`, then the same with `--format markdown` and `--format tasks`, and read the files whose paths they print. If the tool is missing or exits with code 2, stop and report why.
 2. Report headline statistics exactly as the CLI gives them.
-3. Read the five worst files and three files from `files` with no violations (fewer if unavailable).
+3. Read five of the worst files and three files from `files` with no violations (fewer if unavailable). Worst files come from `worstFiles` in order, skipping any that copy the template of a file already kept. Clean files are spread across the list: all of them if there are 1 to 3, otherwise numbers 1, ⌈n/2⌉ and n.
 4. Review them for: one behaviour per scenario, declarative business language, meaningful observable outcomes, missing negative or boundary cases, scenario independence.
 5. Output the top five improvements, ordered by impact, each with: evidence (file and line), why it matters, before and after Gherkin.
 6. Write `gherkin-review.md` to a path the user chooses, defaulting to the folder `--out-temp` wrote to, and never inside the target project. Sections:
    - **Summary**: headline numbers and the Mermaid charts copied verbatim from the CLI's markdown output
    - **Top five improvements**: as in step 5
-   - **Tasks**: the CLI's tasks, followed by judgement tasks in the same format with IDs `T-J-<n>` and two extra lines: `confidence` (low, medium, high) and `files read`
+   - **Tasks**: the CLI's tasks with their preamble kept word for word, followed by judgement tasks in the same format with IDs `T-J-<n>` and two extra lines: `confidence` (low, medium, high) and `files read`
    - **Questions**: possible missing test cases, for a human to answer
 
 Constraints:
