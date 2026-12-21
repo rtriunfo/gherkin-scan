@@ -27,13 +27,7 @@ public static class TasksReport
     /// <param name="maxTasks">Keep only the first tasks in report order; 0 keeps them all.</param>
     public static string Render(ReportData data, ScanResult scan, int maxTasks = 0)
     {
-        var scenarios = scan.Files
-            .SelectMany(f => f.Scenarios.Select(s => (Key: (f.Path, s.Line), Scenario: s)))
-            .ToDictionary(x => x.Key, x => x.Scenario);
-        var scenarioLines = scan.Files.ToDictionary(
-            f => f.Path,
-            f => f.Scenarios.Select(s => s.Line).Order().ToArray(),
-            StringComparer.Ordinal);
+        var text = new ScenarioText(scan);
         var rules = data.Rules.ToDictionary(r => r.Id, StringComparer.Ordinal);
 
         var ordered = Order(data.Violations);
@@ -60,7 +54,7 @@ public static class TasksReport
             foreach (var v in file)
             {
                 Line(sb);
-                Task(sb, v, rules[v.Rule], scenarios, scenarioLines);
+                Task(sb, v, rules[v.Rule], text);
             }
         }
 
@@ -87,14 +81,8 @@ public static class TasksReport
             .ToList();
     }
 
-    private static void Task(
-        StringBuilder sb,
-        Violation v,
-        EffectiveRule rule,
-        IReadOnlyDictionary<(string, int), ScenarioInfo> scenarios,
-        IReadOnlyDictionary<string, int[]> scenarioLines)
+    private static void Task(StringBuilder sb, Violation v, EffectiveRule rule, ScenarioText text)
     {
-        var scenario = scenarios.GetValueOrDefault((v.Path, ScenarioLine(v, scenarioLines)));
         Line(sb, $"- [ ] `{v.Id}` **{v.Rule}** ({v.Severity.ToName()}) at `{v.Path}:{v.Line.ToString(CultureInfo.InvariantCulture)}`, scenario \"{v.Scenario}\"");
 
         if (v.RelatedPath is not null)
@@ -108,34 +96,21 @@ public static class TasksReport
             ? $"  - Done when: `gherkin-scan` no longer reports {v.Rule} for this scenario."
             : $"  - Done when: `gherkin-scan` no longer reports {v.Rule} for this pair.");
 
-        if (scenario is not null)
+        if (text.For(v) is { } scenario)
         {
             Line(sb);
-            Fenced(sb, scenario);
+            Fenced(sb, ScenarioText.Gherkin(scenario));
         }
 
-        if (v.RelatedPath is not null && v.RelatedLine is { } relatedLine && scenarios.GetValueOrDefault((v.RelatedPath, relatedLine)) is { } related)
+        if (text.Related(v) is { } related)
         {
             Line(sb);
-            Fenced(sb, related);
+            Fenced(sb, ScenarioText.Gherkin(related));
         }
     }
 
-    /// <summary>Violations point at a step line for some rules; the scenario is the last one starting at or before it.</summary>
-    private static int ScenarioLine(Violation v, IReadOnlyDictionary<string, int[]> scenarioLines)
+    private static void Fenced(StringBuilder sb, string body)
     {
-        if (!scenarioLines.TryGetValue(v.Path, out var lines) || lines.Length == 0)
-        {
-            return v.Line;
-        }
-
-        var index = Array.BinarySearch(lines, v.Line);
-        return index >= 0 ? lines[index] : lines[Math.Max(0, ~index - 1)];
-    }
-
-    private static void Fenced(StringBuilder sb, ScenarioInfo scenario)
-    {
-        var body = Gherkin(scenario);
         var fence = new string('`', Math.Max(3, LongestBacktickRun(body) + 1));
         Line(sb, $"  {fence}gherkin");
         foreach (var line in body.Split('\n'))
@@ -144,53 +119,6 @@ public static class TasksReport
         }
 
         Line(sb, $"  {fence}");
-    }
-
-    /// <summary>The scenario rebuilt from the parsed steps. Examples tables are not included.</summary>
-    private static string Gherkin(ScenarioInfo scenario)
-    {
-        var sb = new StringBuilder();
-        if (scenario.BackgroundSteps.Count > 0)
-        {
-            Line(sb, "# Background (shared with other scenarios):");
-            foreach (var step in scenario.BackgroundSteps)
-            {
-                Step(sb, step, "#   ");
-            }
-        }
-
-        if (scenario.Tags.Count > 0)
-        {
-            Line(sb, string.Join(' ', scenario.Tags));
-        }
-
-        Line(sb, $"{(scenario.IsOutline ? "Scenario Outline" : "Scenario")}: {scenario.Name}");
-        foreach (var step in scenario.Steps)
-        {
-            Step(sb, step, "  ");
-        }
-
-        return sb.ToString().TrimEnd('\n');
-    }
-
-    private static void Step(StringBuilder sb, StepInfo step, string indent)
-    {
-        Line(sb, $"{indent}{step.Keyword} {step.Text}");
-        if (step.DocString is { } doc)
-        {
-            Line(sb, $"{indent}  \"\"\"");
-            foreach (var line in doc.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n'))
-            {
-                Line(sb, $"{indent}  {line}");
-            }
-
-            Line(sb, $"{indent}  \"\"\"");
-        }
-
-        foreach (var row in step.Table)
-        {
-            Line(sb, $"{indent}  | {string.Join(" | ", row)} |");
-        }
     }
 
     private static int LongestBacktickRun(string text)

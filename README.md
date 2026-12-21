@@ -30,7 +30,7 @@ To uninstall: `dotnet tool uninstall --global gherkin-scan`, then delete the two
 ## Usage
 
 ```
-gherkin-scan <path> [--format console|json|markdown|tasks] [--out <file> | --out-temp]
+gherkin-scan <path> [--format console|json|markdown|tasks|html] [--out <file> | --out-temp]
              [--config <file>] [--fail-on none|info|warning|error]
              [--max-listed <n>] [--max-tasks <n>] [--no-unicode] [--timings]
 gherkin-scan --list-rules [--config <file>]
@@ -42,6 +42,7 @@ Examples (these work the same in PowerShell, zsh and bash):
 gherkin-scan ./MyProject.Specs
 gherkin-scan ./MyProject.Specs --format json --out report.json
 gherkin-scan ./MyProject.Specs --format markdown --out report.md
+gherkin-scan ./MyProject.Specs --format html --out report.html
 gherkin-scan ./MyProject.Specs --format tasks --max-tasks 50 --out-temp
 gherkin-scan ./MyProject.Specs --fail-on error
 gherkin-scan --list-rules
@@ -51,7 +52,7 @@ gherkin-scan --list-rules
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--format` | `console` | `console`, `json`, `markdown` or `tasks` (see [Output formats](#output-formats)) |
+| `--format` | `console` | `console`, `json`, `markdown`, `tasks` or `html` (see [Output formats](#output-formats)) |
 | `--out <file>` | stdout | Write the report to a file |
 | `--out-temp` | | Write the report to the OS temp directory and print its path (used by the skill) |
 | `--config <file>` | `gherkinscan.json` in `<path>`, if present | Configuration file; it can live outside the scanned project |
@@ -139,6 +140,9 @@ Put `gherkinscan.json` in the scanned folder, or pass any file with `--config`. 
 | `json` | Tools, CI and the skill | Everything, in a fixed schema (`schemaVersion: 1`) with stable ordering and violation IDs |
 | `markdown` | Sharing in a PR, wiki or chat | Summary table, Mermaid charts (by rule, worst files, steps per scenario) and a rule-by-file table |
 | `tasks` | Handing work to an LLM or a person | One checkbox task per violation, with the scenario text, the problem, the fix and how to check it is done |
+| `html` | Viewing in a browser | One self-contained page: summary cards, charts, a violations table you can filter by rule, severity or text and sort by column (each row expands to the fix and scenario), rule-by-file table, rules and tags |
+
+The HTML page loads nothing from outside (it works offline and as a CI artifact). Scenario text is escaped, and the page's security policy only lets its own script and style run. The violations table shows up to 1,000 rows; the JSON has them all.
 
 The JSON is byte-identical for identical input, so it can be committed or compared between runs. `--timings` adds a `timings` block (find, parse, rules and total milliseconds, plus OS, runtime, architecture and processor count), which is the only part that varies between runs.
 
@@ -148,12 +152,12 @@ The tasks file starts with instructions for whoever works through it: treat quot
 
 After installing, ask your agent to review feature files, for example "review the BDD scenarios in this repo" or "audit the feature files in `./Specs`". The skill:
 
-1. Runs `gherkin-scan` (JSON, markdown and tasks) with `--out-temp`.
+1. Runs `gherkin-scan` (JSON, markdown, tasks and HTML) with `--out-temp`.
 2. Reports the headline statistics exactly as the CLI gives them.
 3. Reads the five worst files and three clean files.
 4. Reviews them for one behaviour per scenario, business language, observable outcomes, missing negative or boundary cases, and scenario independence.
 5. Gives the top five improvements, each labelled **rule** or **judgement**, with evidence and before/after Gherkin.
-6. Writes `gherkin-review.md` (to the OS temp folder unless you name a path) with the charts, improvements, tasks and open questions.
+6. Writes `gherkin-review.md` (to the OS temp folder unless you name a path) with the charts, improvements, tasks and open questions, and tells you where the HTML report is so you can open it in a browser.
 
 It does not edit your files unless you ask. The source of the skill is `.claude/skills/gherkin-review/SKILL.md`. The installers copy it for Claude Code and GitHub Copilot.
 
@@ -176,6 +180,7 @@ jobs:
           dotnet-version: 10.0.x
       - run: ./.tools/gherkin-scan/install.sh
       - run: gherkin-scan ./MyProject.Specs --format markdown --out gherkin-report.md
+      - run: gherkin-scan ./MyProject.Specs --format html --out gherkin-report.html
       - run: gherkin-scan ./MyProject.Specs --format json --timings --out gherkin-report.json --fail-on error
       - if: always()
         uses: actions/upload-artifact@v4

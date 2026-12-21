@@ -46,7 +46,7 @@ public static class Cli
             Description = "Output format.",
             DefaultValueFactory = _ => "console",
         };
-        formatOption.AcceptOnlyFromAmong("console", "json", "markdown", "tasks");
+        formatOption.AcceptOnlyFromAmong("console", "json", "markdown", "tasks", "html");
 
         var outOption = new Option<string?>("--out")
         {
@@ -210,6 +210,7 @@ public static class Cli
             "json" => JsonReport.Render(data),
             "markdown" => MarkdownReport.Render(data),
             "tasks" => TasksReport.Render(data, scan, settings.MaxTasks),
+            "html" => HtmlReport.Render(data, scan),
             _ => ConsoleReport.Render(data, settings.MaxListed, unicode: !settings.NoUnicode),
         };
 
@@ -247,6 +248,7 @@ public static class Cli
             "json" => "json",
             "markdown" => "md",
             "tasks" => "tasks.md",
+            "html" => "html",
             _ => "txt",
         };
 

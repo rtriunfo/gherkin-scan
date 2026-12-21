@@ -46,7 +46,7 @@ public class LineEndingTests
     {
         var scan = Scanner.Scan(root);
         var data = ReportData.Build(scan, Analyzer.Analyze(scan));
-        return ConsoleReport.Render(data, maxListed: 0) + JsonReport.Render(data) + MarkdownReport.Render(data) + TasksReport.Render(data, scan);
+        return ConsoleReport.Render(data, maxListed: 0) + JsonReport.Render(data) + MarkdownReport.Render(data) + TasksReport.Render(data, scan) + HtmlReport.Render(data, scan);
     }
 
     private static FeatureFile Parse(byte[] bytes)

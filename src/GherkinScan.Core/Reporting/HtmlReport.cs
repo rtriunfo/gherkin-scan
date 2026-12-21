@@ -1,0 +1,498 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using GherkinScan.Core.Rules;
+
+namespace GherkinScan.Core.Reporting;
+
+/// <summary>
+/// A single, self-contained HTML page: summary cards, SVG charts, a filterable and sortable violations table with
+/// the scenario text, and reference tables. No external resources. Every value taken from the scanned files is
+/// HTML-escaped, and a Content-Security-Policy allows only this page's own script and style (by hash), so injected
+/// markup cannot run. Deterministic: same input, same bytes.
+/// </summary>
+public static class HtmlReport
+{
+    public const int MaxRows = 1000;
+    public const int MaxTableFiles = 50;
+    private const int ChartWidth = 640;
+    private const int LabelWidth = 200;
+    private const int BarArea = 380;
+    private const int RowHeight = 24;
+    private const int MaxLabel = 32;
+
+    private const string Css = """
+        :root { color-scheme: light dark; --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --card: #f6f8fa;
+          --error: #cf222e; --warning: #bf8700; --info: #0969da; --bar: #8250df; --code: #f6f8fa; }
+        @media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #3d444d; --card: #151b23;
+          --error: #f85149; --warning: #d29922; --info: #4493f8; --bar: #ab7df8; --code: #151b23; } }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        header, main, footer { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        header { padding-top: 24px; }
+        h1 { font-size: 24px; margin: 0 0 4px; }
+        h2 { font-size: 18px; margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+        h3 { font-size: 15px; margin: 20px 0 8px; }
+        .muted, footer { color: var(--muted); }
+        footer { padding-top: 24px; padding-bottom: 32px; font-size: 12px; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+        .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+        .card .value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .card .label { color: var(--muted); font-size: 12px; }
+        .card.error .value { color: var(--error); } .card.warning .value { color: var(--warning); } .card.info .value { color: var(--info); }
+        .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
+        svg.chart { width: 100%; height: auto; }
+        svg text { fill: var(--fg); font-size: 12px; } svg text.value { fill: var(--muted); }
+        rect.bar { fill: var(--bar); } rect.error { fill: var(--error); } rect.warning { fill: var(--warning); } rect.info { fill: var(--info); }
+        table { border-collapse: collapse; width: 100%; font-size: 13px; }
+        th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+        th { background: var(--card); position: sticky; top: 0; }
+        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+        th button { all: unset; cursor: pointer; font-weight: 600; }
+        th button:focus-visible { outline: 2px solid var(--info); }
+        th[aria-sort="ascending"] button::after { content: " \25B2"; } th[aria-sort="descending"] button::after { content: " \25BC"; }
+        .sev { display: inline-block; padding: 0 6px; border-radius: 10px; font-size: 12px; border: 1px solid currentColor; }
+        .sev-error { color: var(--error); } .sev-warning { color: var(--warning); } .sev-info { color: var(--info); }
+        code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+        pre { background: var(--code); border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow-x: auto; margin: 6px 0; }
+        details summary { cursor: pointer; }
+        .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 12px; }
+        .filters label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); }
+        .filters select, .filters input { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; min-width: 160px; }
+        .zero { color: var(--muted); }
+        .note { background: var(--card); border-left: 3px solid var(--warning); padding: 8px 12px; }
+        """;
+
+    private const string Script = """
+        (function () {
+          var table = document.getElementById('v-table');
+          if (!table) { return; }
+          var body = table.tBodies[0];
+          var rows = Array.prototype.slice.call(body.rows);
+          var rule = document.getElementById('f-rule');
+          var sev = document.getElementById('f-sev');
+          var text = document.getElementById('f-text');
+          var count = document.getElementById('f-count');
+          document.getElementById('filters').hidden = false;
+
+          function apply() {
+            var r = rule.value, s = sev.value, t = text.value.trim().toLowerCase(), shown = 0;
+            rows.forEach(function (row) {
+              var ok = (!r || row.dataset.rule === r) && (!s || row.dataset.sev === s) &&
+                (!t || row.textContent.toLowerCase().indexOf(t) >= 0);
+              row.hidden = !ok;
+              if (ok) { shown++; }
+            });
+            count.textContent = shown + ' of ' + rows.length + ' shown';
+          }
+
+          rule.addEventListener('change', apply);
+          sev.addEventListener('change', apply);
+          text.addEventListener('input', apply);
+
+          var current = null, dir = 1;
+          Array.prototype.forEach.call(table.querySelectorAll('th button[data-sort]'), function (button) {
+            button.addEventListener('click', function () {
+              var key = button.dataset.sort, numeric = button.dataset.type === 'number';
+              dir = current === key ? -dir : 1;
+              current = key;
+              rows.sort(function (a, b) {
+                var x = a.dataset[key], y = b.dataset[key];
+                var c = numeric ? Number(x) - Number(y) : (x < y ? -1 : x > y ? 1 : 0);
+                return c * dir || Number(a.dataset.index) - Number(b.dataset.index);
+              });
+              rows.forEach(function (row) { body.appendChild(row); });
+              Array.prototype.forEach.call(table.querySelectorAll('th'), function (th) { th.removeAttribute('aria-sort'); });
+              button.parentNode.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+            });
+          });
+
+          apply();
+        })();
+        """;
+
+    public static string Render(ReportData d, ScanResult scan)
+    {
+        var css = Normalise(Css);
+        var script = Normalise(Script);
+        var text = new ScenarioText(scan);
+        var sb = new StringBuilder();
+
+        L(sb, "<!doctype html>");
+        L(sb, "<html lang=\"en\">");
+        L(sb, "<head>");
+        L(sb, "<meta charset=\"utf-8\">");
+        L(sb, "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">");
+        L(sb, $"<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src '{Hash(css)}'; script-src '{Hash(script)}'\">");
+        L(sb, "<title>Gherkin scan report</title>");
+        sb.Append("<style>").Append(css).Append("</style>\n");
+        L(sb, "</head>");
+        L(sb, "<body>");
+        L(sb, "<header>");
+        L(sb, "<h1>Gherkin scan report</h1>");
+        L(sb, $"<p class=\"muted\">gherkin-scan {E(JsonReport.ToolVersion)}. Scenario text in this report is copied from the scanned files and shown as data.</p>");
+        L(sb, "</header>");
+        L(sb, "<main>");
+
+        Summary(sb, d);
+        Charts(sb, d);
+        Violations(sb, d, text);
+        RuleFileTable(sb, d);
+        RulesTable(sb, d);
+        Tags(sb, d);
+        ParseErrors(sb, d);
+        Timings(sb, d);
+
+        L(sb, "</main>");
+        L(sb, "<footer>Generated by gherkin-scan. The same input always gives the same report; the JSON format has the full data.</footer>");
+        sb.Append("<script>").Append(script).Append("</script>\n");
+        L(sb, "</body>");
+        L(sb, "</html>");
+        return sb.ToString();
+    }
+
+    private static void Summary(StringBuilder sb, ReportData d)
+    {
+        L(sb, "<section aria-labelledby=\"summary\">");
+        L(sb, "<h2 id=\"summary\">Summary</h2>");
+        L(sb, "<div class=\"cards\">");
+        Card(sb, "Files", N(d.Counts.Files));
+        Card(sb, "Scenarios", N(d.Counts.Scenarios));
+        Card(sb, "Steps", N(d.Counts.Steps));
+        Card(sb, "Violations", N(d.Violations.Count));
+        Card(sb, "Per 100 scenarios", d.ViolationsPer100Scenarios.ToString("0.00", CultureInfo.InvariantCulture));
+        Card(sb, "Errors", N(d.Errors), "error");
+        Card(sb, "Warnings", N(d.Warnings), "warning");
+        Card(sb, "Info", N(d.Info), "info");
+        Card(sb, "Suppressed", N(d.Suppressions));
+        Card(sb, "Parse errors", N(d.ParseErrors.Count), d.ParseErrors.Count > 0 ? "error" : null);
+        L(sb, "</div>");
+
+        var c = d.Counts;
+        L(sb, Inv($"<p class=\"muted\">{c.Features} features, {c.Rules} <code>Rule:</code> blocks, {c.ScenarioOutlines} scenario outlines with {c.ExampleRows} example rows, {d.UntaggedScenarios} untagged scenarios.</p>"));
+        if (d.DuplicatePairsOmitted > 0)
+        {
+            L(sb, Inv($"<p class=\"note\">{d.DuplicatePairsOmitted} more near-duplicate pairs (GS008) were found but not reported; raise <code>maxPairs</code> in the config to see them.</p>"));
+        }
+
+        L(sb, "</section>");
+    }
+
+    private static void Charts(StringBuilder sb, ReportData d)
+    {
+        L(sb, "<section aria-labelledby=\"charts\">");
+        L(sb, "<h2 id=\"charts\">Charts</h2>");
+        L(sb, "<div class=\"charts\">");
+
+        if (d.ByRule.Count > 0)
+        {
+            var severity = d.Rules.ToDictionary(r => r.Id, r => r.Severity?.ToName() ?? "bar", StringComparer.Ordinal);
+            L(sb, "<div>");
+            L(sb, "<h3>Violations by rule</h3>");
+            BarChart(sb, "Violations by rule", d.ByRule.Select(r => new Bar(r.Rule, [(r.Count, severity[r.Rule])])).ToList(), legend: false);
+            L(sb, "</div>");
+        }
+
+        if (d.WorstFiles.Count > 0)
+        {
+            L(sb, "<div>");
+            L(sb, "<h3>Worst files (errors and warnings)</h3>");
+            BarChart(sb, "Worst files by errors and warnings", d.WorstFiles.Select(f => new Bar(f.Path, [(f.Errors, "error"), (f.Warnings, "warning")])).ToList(), legend: true);
+            L(sb, "</div>");
+        }
+
+        var steps = d.StepsPerScenario;
+        L(sb, "<div>");
+        L(sb, "<h3>Steps per scenario</h3>");
+        L(sb, Inv($"<p class=\"muted\">Excluding Background: mean {steps.Mean:0.00}, median {steps.Median:0.##}, 95th percentile {steps.P95}, max {steps.Max}.</p>"));
+        BarChart(sb, "Scenarios by step count", steps.Histogram.Select(b => new Bar(b.Label, [(b.Count, "bar")])).ToList(), legend: false);
+        L(sb, "</div>");
+
+        L(sb, "</div>");
+        L(sb, "</section>");
+    }
+
+    private sealed record Bar(string Label, IReadOnlyList<(int Value, string Class)> Segments)
+    {
+        public int Total => Segments.Sum(s => s.Value);
+    }
+
+    /// <summary>Horizontal bars, stacked when a bar has several segments. Integer scaling keeps output identical everywhere.</summary>
+    private static void BarChart(StringBuilder sb, string title, IReadOnlyList<Bar> bars, bool legend)
+    {
+        var top = legend ? RowHeight : 0;
+        var height = top + bars.Count * RowHeight + 4;
+        var max = Math.Max(1, bars.Max(b => b.Total));
+
+        L(sb, Inv($"<svg class=\"chart\" viewBox=\"0 0 {ChartWidth} {height}\" role=\"img\" aria-label=\"{E(title)}\">"));
+        if (legend)
+        {
+            L(sb, Inv($"<rect x=\"{LabelWidth + 10}\" y=\"4\" width=\"12\" height=\"12\" class=\"error\"/><text x=\"{LabelWidth + 28}\" y=\"14\">errors</text>"));
+            L(sb, Inv($"<rect x=\"{LabelWidth + 90}\" y=\"4\" width=\"12\" height=\"12\" class=\"warning\"/><text x=\"{LabelWidth + 108}\" y=\"14\">warnings</text>"));
+        }
+
+        for (var i = 0; i < bars.Count; i++)
+        {
+            var bar = bars[i];
+            var y = top + i * RowHeight + 4;
+            L(sb, Inv($"<text x=\"{LabelWidth}\" y=\"{y + 13}\" text-anchor=\"end\"><title>{E(bar.Label)}</title>{E(Shorten(bar.Label))}</text>"));
+
+            var x = LabelWidth + 10;
+            var running = 0;
+            foreach (var (value, cls) in bar.Segments)
+            {
+                var start = running * BarArea / max;
+                running += value;
+                var width = running * BarArea / max - start;
+                if (value > 0)
+                {
+                    width = Math.Max(1, width);
+                    L(sb, Inv($"<rect x=\"{x + start}\" y=\"{y}\" width=\"{width}\" height=\"16\" rx=\"2\" class=\"{cls}\"><title>{E(bar.Label)}: {value}</title></rect>"));
+                }
+            }
+
+            var end = x + Math.Max(running * BarArea / max, running > 0 ? 1 : 0);
+            L(sb, Inv($"<text x=\"{end + 6}\" y=\"{y + 13}\" class=\"value\">{bar.Total}</text>"));
+        }
+
+        L(sb, "</svg>");
+    }
+
+    private static void Violations(StringBuilder sb, ReportData d, ScenarioText text)
+    {
+        L(sb, "<section aria-labelledby=\"violations\">");
+        L(sb, "<h2 id=\"violations\">Violations</h2>");
+        if (d.Violations.Count == 0)
+        {
+            L(sb, "<p>No violations.</p>");
+            L(sb, "</section>");
+            return;
+        }
+
+        var rules = d.Rules.ToDictionary(r => r.Id, StringComparer.Ordinal);
+        var shown = d.Violations.Take(MaxRows).ToList();
+
+        // Hidden until the script runs, so a page without JavaScript shows no controls that do nothing.
+        L(sb, "<div class=\"filters\" id=\"filters\" hidden>");
+        L(sb, "<label>Rule<select id=\"f-rule\"><option value=\"\">All rules</option>");
+        foreach (var rule in d.ByRule)
+        {
+            L(sb, Inv($"<option value=\"{E(rule.Rule)}\">{E(rule.Rule)} ({rule.Count})</option>"));
+        }
+
+        L(sb, "</select></label>");
+        L(sb, "<label>Severity<select id=\"f-sev\"><option value=\"\">All severities</option>");
+        foreach (var (name, count) in new[] { ("error", d.Errors), ("warning", d.Warnings), ("info", d.Info) }.Where(s => s.Item2 > 0))
+        {
+            L(sb, Inv($"<option value=\"{name}\">{name} ({count})</option>"));
+        }
+
+        L(sb, "</select></label>");
+        L(sb, "<label>Search<input id=\"f-text\" type=\"search\" placeholder=\"File, scenario or message\"></label>");
+        L(sb, Inv($"<span id=\"f-count\" class=\"muted\" aria-live=\"polite\">{shown.Count} of {shown.Count} shown</span>"));
+        L(sb, "</div>");
+
+        if (shown.Count < d.Violations.Count)
+        {
+            L(sb, Inv($"<p class=\"note\">Showing the first {shown.Count} of {d.Violations.Count} violations. The JSON report has them all.</p>"));
+        }
+
+        L(sb, "<table id=\"v-table\">");
+        L(sb, "<thead><tr>"
+            + "<th><button type=\"button\" data-sort=\"path\">File</button></th>"
+            + "<th class=\"num\"><button type=\"button\" data-sort=\"line\" data-type=\"number\">Line</button></th>"
+            + "<th><button type=\"button\" data-sort=\"rule\">Rule</button></th>"
+            + "<th><button type=\"button\" data-sort=\"rank\" data-type=\"number\">Severity</button></th>"
+            + "<th><button type=\"button\" data-sort=\"scenario\">Scenario</button></th>"
+            + "<th>Problem (expand for fix and scenario)</th></tr></thead>");
+        L(sb, "<tbody>");
+
+        for (var i = 0; i < shown.Count; i++)
+        {
+            var v = shown[i];
+            var severity = v.Severity.ToName();
+            sb.Append(Inv($"<tr data-index=\"{i}\" data-path=\"{E(v.Path)}\" data-line=\"{v.Line}\" data-rule=\"{E(v.Rule)}\" data-sev=\"{severity}\" data-rank=\"{(int)v.Severity}\" data-scenario=\"{E(v.Scenario)}\">"));
+            sb.Append(Inv($"<td><code>{E(v.Path)}</code></td><td class=\"num\">{v.Line}</td><td>{E(v.Rule)}</td>"));
+            sb.Append(Inv($"<td><span class=\"sev sev-{severity}\">{severity}</span></td><td>{E(v.Scenario)}</td>"));
+            sb.Append("<td><details><summary>").Append(E(v.Message)).Append("</summary>");
+            sb.Append("<p><strong>Fix:</strong> ").Append(E(rules[v.Rule].Fix)).Append("</p>");
+            if (v.RelatedPath is not null)
+            {
+                sb.Append(Inv($"<p>Other scenario: <code>{E(v.RelatedPath)}:{v.RelatedLine}</code></p>"));
+            }
+
+            if (text.For(v) is { } scenario)
+            {
+                sb.Append("<pre><code>").Append(E(ScenarioText.Gherkin(scenario))).Append("</code></pre>");
+            }
+
+            if (text.Related(v) is { } related)
+            {
+                sb.Append("<pre><code>").Append(E(ScenarioText.Gherkin(related))).Append("</code></pre>");
+            }
+
+            sb.Append("<p class=\"muted\">ID: <code>").Append(E(v.Id)).Append("</code></p>");
+            sb.Append("</details></td></tr>\n");
+        }
+
+        L(sb, "</tbody>");
+        L(sb, "</table>");
+        L(sb, "</section>");
+    }
+
+    private static void RuleFileTable(StringBuilder sb, ReportData d)
+    {
+        var files = d.Files
+            .Where(f => f.Errors + f.Warnings + f.Info > 0)
+            .OrderByDescending(f => f.Errors)
+            .ThenByDescending(f => f.Warnings)
+            .ThenByDescending(f => f.Info)
+            .ThenBy(f => f.Path, StringComparer.Ordinal)
+            .ToList();
+        if (files.Count == 0)
+        {
+            return;
+        }
+
+        var rules = d.ByRule.Select(r => r.Rule).ToList();
+        var counts = d.Violations.GroupBy(v => (v.Path, v.Rule)).ToDictionary(g => g.Key, g => g.Count());
+
+        L(sb, "<section aria-labelledby=\"by-file\">");
+        L(sb, "<h2 id=\"by-file\">Violations by file and rule</h2>");
+        L(sb, "<table>");
+        L(sb, "<thead><tr><th>File</th>" + string.Concat(rules.Select(r => $"<th class=\"num\">{E(r)}</th>")) + "<th class=\"num\">Total</th></tr></thead>");
+        L(sb, "<tbody>");
+        foreach (var file in files.Take(MaxTableFiles))
+        {
+            var cells = rules.Select(r => counts.TryGetValue((file.Path, r), out var n)
+                ? $"<td class=\"num\">{N(n)}</td>"
+                : "<td class=\"num zero\">·</td>");
+            L(sb, $"<tr><td><code>{E(file.Path)}</code></td>{string.Concat(cells)}<td class=\"num\">{N(file.Errors + file.Warnings + file.Info)}</td></tr>");
+        }
+
+        L(sb, "</tbody>");
+        L(sb, "</table>");
+        if (files.Count > MaxTableFiles)
+        {
+            L(sb, Inv($"<p class=\"muted\">{files.Count - MaxTableFiles} more files with violations are not shown; see the JSON report.</p>"));
+        }
+
+        L(sb, "</section>");
+    }
+
+    private static void RulesTable(StringBuilder sb, ReportData d)
+    {
+        var counts = d.ByRule.ToDictionary(r => r.Rule, r => r.Count, StringComparer.Ordinal);
+        L(sb, "<section aria-labelledby=\"rules\">");
+        L(sb, "<h2 id=\"rules\">Rules</h2>");
+        L(sb, "<table>");
+        L(sb, "<thead><tr><th>Rule</th><th>Severity</th><th class=\"num\">Violations</th><th>Description</th><th>Fix</th></tr></thead>");
+        L(sb, "<tbody>");
+        foreach (var rule in d.Rules)
+        {
+            var severity = rule.Severity?.ToName() ?? "off";
+            var badge = rule.Severity is null ? "<span class=\"muted\">off</span>" : $"<span class=\"sev sev-{severity}\">{severity}</span>";
+            L(sb, $"<tr><td>{E(rule.Id)}</td><td>{badge}</td><td class=\"num\">{N(counts.GetValueOrDefault(rule.Id))}</td><td>{E(rule.Description)}</td><td>{E(rule.Fix)}</td></tr>");
+        }
+
+        L(sb, "</tbody>");
+        L(sb, "</table>");
+        L(sb, "</section>");
+    }
+
+    private static void Tags(StringBuilder sb, ReportData d)
+    {
+        L(sb, "<section aria-labelledby=\"tags\">");
+        L(sb, "<h2 id=\"tags\">Tags</h2>");
+        L(sb, Inv($"<p class=\"muted\">{d.Tags.Count} distinct tags; {d.UntaggedScenarios} scenarios have no tags (inherited tags count).</p>"));
+        if (d.Tags.Count > 0)
+        {
+            L(sb, "<table>");
+            L(sb, "<thead><tr><th>Tag</th><th class=\"num\">Scenarios</th></tr></thead>");
+            L(sb, "<tbody>");
+            foreach (var tag in d.Tags)
+            {
+                L(sb, $"<tr><td><code>{E(tag.Tag)}</code></td><td class=\"num\">{N(tag.Scenarios)}</td></tr>");
+            }
+
+            L(sb, "</tbody>");
+            L(sb, "</table>");
+        }
+
+        L(sb, "</section>");
+    }
+
+    private static void ParseErrors(StringBuilder sb, ReportData d)
+    {
+        if (d.ParseErrors.Count == 0)
+        {
+            return;
+        }
+
+        L(sb, "<section aria-labelledby=\"parse-errors\">");
+        L(sb, "<h2 id=\"parse-errors\">Parse errors</h2>");
+        L(sb, "<table>");
+        L(sb, "<thead><tr><th>File</th><th class=\"num\">Line</th><th>Message</th></tr></thead>");
+        L(sb, "<tbody>");
+        foreach (var e in d.ParseErrors)
+        {
+            L(sb, $"<tr><td><code>{E(e.Path)}</code></td><td class=\"num\">{N(e.Line)}</td><td>{E(e.Message)}</td></tr>");
+        }
+
+        L(sb, "</tbody>");
+        L(sb, "</table>");
+        L(sb, "</section>");
+    }
+
+    private static void Timings(StringBuilder sb, ReportData d)
+    {
+        if (d.Timings is not { } t)
+        {
+            return;
+        }
+
+        L(sb, "<section aria-labelledby=\"timings\">");
+        L(sb, "<h2 id=\"timings\">Timings</h2>");
+        L(sb, Inv($"<p>Find {t.FindMs:0.0} ms, parse {t.ParseMs:0.0} ms, rules {t.RulesMs:0.0} ms, total {t.TotalMs:0.0} ms.</p>"));
+        L(sb, Inv($"<p class=\"muted\">{E(t.Os)}, {E(t.Runtime)}, {E(t.Architecture)}, {t.Processors} processors.</p>"));
+        L(sb, "</section>");
+    }
+
+    private static void Card(StringBuilder sb, string label, string value, string? cls = null) =>
+        L(sb, $"<div class=\"card{(cls is null ? "" : " " + cls)}\"><div class=\"value\">{value}</div><div class=\"label\">{E(label)}</div></div>");
+
+    /// <summary>Keeps the end of long labels (file names are more telling than folders).</summary>
+    private static string Shorten(string label) =>
+        label.Length <= MaxLabel ? label : "…" + label[^(MaxLabel - 1)..];
+
+    /// <summary>Escapes text for HTML content and double- or single-quoted attributes.</summary>
+    public static string E(string text)
+    {
+        var sb = new StringBuilder(text.Length);
+        foreach (var ch in text)
+        {
+            sb.Append(ch switch
+            {
+                '&' => "&amp;",
+                '<' => "&lt;",
+                '>' => "&gt;",
+                '"' => "&quot;",
+                '\'' => "&#39;",
+                _ => ch.ToString(),
+            });
+        }
+
+        return sb.ToString();
+    }
+
+    private static string Hash(string content) =>
+        "sha256-" + Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(content)));
+
+    private static string Normalise(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal);
+
+    private static string N(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static string Inv(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
+
+    private static void L(StringBuilder sb, string text) => sb.Append(text).Append('\n');
+}

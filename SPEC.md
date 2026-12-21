@@ -7,7 +7,7 @@ Scan the `.feature` files in a Reqnroll project, report repeatable statistics an
 - The CLI is deterministic: no LLM calls, no network access.
 - The skill interprets. It never calculates or estimates statistics itself.
 
-**Out of scope for v1:** overall score or grade, auto-fixing, step definition (C#) analysis, IDE plugin, HTML report. The CLI makes no recommendations beyond fixed per-rule fix text.
+**Out of scope for v1:** overall score or grade, auto-fixing, step definition (C#) analysis, IDE plugin, hosted or multi-page HTML reports (a single self-contained HTML file is in scope, see §7). The CLI makes no recommendations beyond fixed per-rule fix text.
 
 **Deferred to v1.1:** SARIF output for GitHub code scanning; a baseline file so legacy suites fail only on new violations.
 
@@ -52,7 +52,7 @@ This tool has its own git repo. It is never added to the project being scanned.
 ## 3. CLI
 
 ```
-gherkin-scan <path> [--format console|json|markdown|tasks] [--out <file> | --out-temp]
+gherkin-scan <path> [--format console|json|markdown|tasks|html] [--out <file> | --out-temp]
              [--config <file>] [--fail-on none|info|warning|error]
              [--max-tasks <n>] [--max-listed <n>] [--no-unicode] [--timings]
 gherkin-scan --list-rules [--config <file>]
@@ -212,13 +212,24 @@ A Markdown file meant to be given to an LLM as improvement work.
 - A GS008 pair becomes one task, "merge or differentiate", naming both locations.
 - `--max-tasks <n>` keeps only the first `n` tasks in that order and says how many were left out.
 
+### HTML (`--format html`)
+
+A single self-contained page for viewing results in a browser.
+
+- No external resources: no CDN, web fonts or images; charts are inline SVG drawn by the CLI. Works offline and as a CI artifact.
+- Summary cards; bar charts by rule (coloured by severity), worst files (errors and warnings stacked) and steps per scenario; a filterable, sortable violations table where each row expands to show the fix, the scenario text (and the other scenario for GS008) and the violation ID; a rule × file table (up to 50 files); a rules reference; tags; parse errors; a timings panel only with `--timings`.
+- Filtering (rule, severity, free text) and column sorting use a small inline script. The filter controls are hidden until the script runs, so the page still reads fully without JavaScript.
+- The violations table lists at most 1,000 rows and says how many more exist; the JSON has them all.
+- Security: every value taken from the scanned files is HTML-escaped. A Content-Security-Policy of `default-src 'none'` allows only the page's own style and script, identified by their SHA-256 hashes, so injected markup cannot load resources or run script. No inline `style` attributes are used.
+- Light and dark themes follow the system setting. Deterministic: same input, same bytes.
+
 ## 8. Skill: `gherkin-review`
 
 Trigger: requests to review, audit or improve BDD scenarios or feature files.
 
 Steps:
 
-1. Run `gherkin-scan <path> --format json --out-temp`, then the same with `--format markdown` and `--format tasks`, and read the files whose paths they print. If the tool is missing or exits with code 2, stop and report why.
+1. Run `gherkin-scan <path> --format json --out-temp`, then the same with `--format markdown`, `--format tasks` and `--format html`, and read the files whose paths they print (except the HTML, which is for the user; tell them its path at the end). If the tool is missing or exits with code 2, stop and report why.
 2. Report headline statistics exactly as the CLI gives them.
 3. Read five of the worst files and three files from `files` with no violations (fewer if unavailable). Worst files come from `worstFiles` in order, skipping any that copy the template of a file already kept. Clean files are spread across the list: all of them if there are 1 to 3, otherwise numbers 1, ⌈n/2⌉ and n.
 4. Review them for: one behaviour per scenario, declarative business language, meaningful observable outcomes, missing negative or boundary cases, scenario independence.
@@ -242,7 +253,8 @@ Constraints:
 
 - A passing and a failing fixture for every rule
 - Fixtures for Background, `Rule:` blocks, outlines, suppressions (single, multiple, GS008 pair), a parse error and a non-English file
-- Snapshot tests of the JSON, markdown and tasks output for `samples/corpus/`
+- Snapshot tests of the JSON, markdown, tasks and HTML output for `samples/corpus/`
+- HTML: escaping of hostile scenario text, CSP hashes matching the embedded style and script, no external resources
 - Tests for every exit code, including every file failing to parse
 - CRLF and BOM fixtures give the same results and violation IDs as LF without BOM (protect fixture bytes with `.gitattributes`)
 - Before release, install the package on Windows and run the skill once in Copilot

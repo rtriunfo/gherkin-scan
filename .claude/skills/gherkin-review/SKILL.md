@@ -16,13 +16,16 @@ You turn the output of the `gherkin-scan` CLI into prioritised, evidence-based i
 
 ### 1. Run the scanner
 
-Run these three commands. They work unchanged in PowerShell, zsh and bash. Each writes its report to the OS temp directory and prints that file's path as its only line of output.
+Run these four commands. They work unchanged in PowerShell, zsh and bash. Each writes its report to the OS temp directory and prints that file's path as its only line of output.
 
 ```
 gherkin-scan "<target>" --format json --out-temp
 gherkin-scan "<target>" --format markdown --out-temp
 gherkin-scan "<target>" --format tasks --out-temp
+gherkin-scan "<target>" --format html --out-temp
 ```
+
+You do not need to read the HTML report; it is for the user to open in a browser.
 
 Exit codes:
 
@@ -110,7 +113,7 @@ Judgement task format, numbered `T-J-1`, `T-J-2` and so on:
   ```
 ````
 
-Then tell the user where the review file is and summarise the top five in a few lines.
+Then tell the user where the review file and the HTML report are, and summarise the top five in a few lines.
 
 ## Rules for you
 
