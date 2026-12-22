@@ -187,10 +187,20 @@ public static class HtmlReport
 
         if (d.ByRule.Count > 0)
         {
-            var severity = d.Rules.ToDictionary(r => r.Id, r => r.Severity?.ToName() ?? "bar", StringComparer.Ordinal);
+            var rules = d.Rules.ToDictionary(r => r.Id, StringComparer.Ordinal);
             L(sb, "<div>");
             L(sb, "<h3>Violations by rule</h3>");
-            BarChart(sb, "Violations by rule", d.ByRule.Select(r => new Bar(r.Rule, [(r.Count, severity[r.Rule])])).ToList(), legend: false);
+            BarChart(
+                sb,
+                "Violations by rule",
+                d.ByRule.Select(r =>
+                {
+                    var rule = rules[r.Rule];
+                    var severity = rule.Severity?.ToName() ?? "bar";
+                    var tooltip = Inv($"{r.Rule} ({severity}): {rule.Description} {r.Count} {(r.Count == 1 ? "violation" : "violations")}.");
+                    return new Bar(r.Rule, [(r.Count, severity)], tooltip);
+                }).ToList(),
+                legend: false);
             L(sb, "</div>");
         }
 
@@ -213,7 +223,8 @@ public static class HtmlReport
         L(sb, "</section>");
     }
 
-    private sealed record Bar(string Label, IReadOnlyList<(int Value, string Class)> Segments)
+    /// <param name="Tooltip">Hover text for the label and bar; defaults to the label, and to the label and value for the bar.</param>
+    private sealed record Bar(string Label, IReadOnlyList<(int Value, string Class)> Segments, string? Tooltip = null)
     {
         public int Total => Segments.Sum(s => s.Value);
     }
@@ -236,7 +247,7 @@ public static class HtmlReport
         {
             var bar = bars[i];
             var y = top + i * RowHeight + 4;
-            L(sb, Inv($"<text x=\"{LabelWidth}\" y=\"{y + 13}\" text-anchor=\"end\"><title>{E(bar.Label)}</title>{E(Shorten(bar.Label))}</text>"));
+            L(sb, Inv($"<text x=\"{LabelWidth}\" y=\"{y + 13}\" text-anchor=\"end\"><title>{E(bar.Tooltip ?? bar.Label)}</title>{E(Shorten(bar.Label))}</text>"));
 
             var x = LabelWidth + 10;
             var running = 0;
@@ -248,7 +259,7 @@ public static class HtmlReport
                 if (value > 0)
                 {
                     width = Math.Max(1, width);
-                    L(sb, Inv($"<rect x=\"{x + start}\" y=\"{y}\" width=\"{width}\" height=\"16\" rx=\"2\" class=\"{cls}\"><title>{E(bar.Label)}: {value}</title></rect>"));
+                    L(sb, Inv($"<rect x=\"{x + start}\" y=\"{y}\" width=\"{width}\" height=\"16\" rx=\"2\" class=\"{cls}\"><title>{E(bar.Tooltip ?? $"{bar.Label}: {value}")}</title></rect>"));
                 }
             }
 
