@@ -9,7 +9,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        include:
+          - { os: macos-latest, platform: osx-arm64 }
+          - { os: windows-latest, platform: win-x64 }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -18,8 +20,22 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Test the release script
+        shell: bash
+        run: python3 -m unittest discover -s .github/scripts
+
       - name: Test
         run: dotnet test --solution GherkinScan.slnx
+
+      # Before the install steps below: the archive installer refuses to run next to the .NET tool.
+      - name: Install, update and uninstall the release archive
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          python3 packaging/build.py out/new --version 1.0.1 --platform "$PLATFORM"
+          python3 packaging/build.py out/old --version 1.0.0 --platform "$PLATFORM"
+          python3 packaging/smoke_test.py out/new out/old
 
       - name: Install (macOS)
         if: runner.os != 'Windows'

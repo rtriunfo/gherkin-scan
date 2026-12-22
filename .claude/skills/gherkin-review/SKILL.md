@@ -39,7 +39,7 @@ Exit codes:
 | 2 | Bad arguments, bad config, unreadable TRX file or no feature files | Stop. Report the error text and stop the review. |
 | 3 | Some files failed to parse | Continue, and list the parse errors in your report |
 
-If `gherkin-scan` is not found, stop and tell the user to run `install.ps1` (Windows) or `install.sh` (macOS/Linux) from the gherkin-scan repository, then open a new terminal so the tool is on the PATH.
+If `gherkin-scan` is not found, stop and tell the user to install it from https://github.com/rtriunfo/gherkin-scan/releases (or, from a clone of that repository, with `install.ps1` on Windows or `install.sh` on macOS/Linux), then open a new terminal so the tool is on the PATH. Do not install it yourself, and do not run `gherkin-scan --update` unless the user asks.
 
 ### 2. Read the JSON report
 

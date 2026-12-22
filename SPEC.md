@@ -4,7 +4,7 @@
 
 Scan the `.feature` files in a Reqnroll project, report repeatable statistics and rule violations, and let an agent skill turn them into prioritised improvements.
 
-- The CLI is deterministic: no LLM calls, no network access.
+- The CLI is deterministic: no LLM calls, and no network access except for `--check-update` and `--update` (see §3, Updating).
 - The skill interprets. It never calculates or estimates statistics itself.
 
 **Out of scope for v1:** overall score or grade, auto-fixing, step definition (C#) analysis, IDE plugin, hosted or multi-page HTML reports (a single self-contained HTML file is in scope, see §7). The CLI makes no recommendations beyond fixed per-rule fix text.
@@ -17,12 +17,13 @@ Scan the `.feature` files in a Reqnroll project, report repeatable statistics an
 - Official `Gherkin` NuGet parser (no regex parsing of feature files)
 - `System.CommandLine` for arguments, `System.Text.Json` for output
 - xUnit for tests
-- Packaged as a dotnet tool named `gherkin-scan`
+- Packaged as a self-contained executable per platform, and as a dotnet tool named `gherkin-scan`
 
 ```
 src/GherkinScan.Core/    parsing, stats, rules
 src/GherkinScan.Cli/     arguments, output, exit codes
 tests/GherkinScan.Tests/
+packaging/               release archives, their installers and smoke test
 .claude/skills/gherkin-review/SKILL.md
 ```
 
@@ -47,6 +48,8 @@ This tool has its own git repo. It is never added to the project being scanned.
 - Write nothing into the target folder; temporary output goes to the OS temp directory
 - `--config` may point to a config file held outside the target project
 - Provide `install.ps1` and `install.sh` that pack and install (or update) the tool and copy the skill to `~/.copilot/skills/` and `~/.claude/skills/`, so it works while another project is open. `dotnet tool update` does nothing when the version is unchanged, and NuGet would reuse its cached copy of an unchanged version, so the scripts pack with a unique `local.<UTC timestamp>` pre-release suffix, uninstall, then install that exact version.
+- Each release has `gherkin-scan-X.Y.Z-win-x64.zip` and `gherkin-scan-X.Y.Z-osx-arm64.tar.gz`, built by `packaging/build.py`. Each holds a folder of the same name with a self-contained single-file executable (not trimmed), `skill/gherkin-review`, an installer and the README. The release also has the `.nupkg` and `SHA256SUMS.txt`.
+- The archive installers (`packaging/install.ps1`, `packaging/install.sh`) need no .NET SDK and no administrator rights. They install to `%LOCALAPPDATA%\Programs\gherkin-scan` or `~/.local/share/gherkin-scan`, put the tool on the user PATH (macOS: a link in `~/.local/bin`), copy the skill, and write `installed-from-archive.txt` next to the executable. They stop before changing anything if the dotnet tool is installed or the executable does not run. They also uninstall.
 - The skill takes the target path from the user, defaulting to the open workspace
 
 ## 3. CLI
@@ -57,6 +60,8 @@ gherkin-scan <path> [--format console|json|markdown|tasks|html] [--out <file> | 
              [--max-tasks <n>] [--max-listed <n>] [--no-unicode] [--timings]
              [--trx <file>]...
 gherkin-scan --list-rules [--config <file>]
+gherkin-scan --check-update
+gherkin-scan --update
 ```
 
 Defaults: `--format console`, `--fail-on none`, `--max-listed 100`, config `gherkinscan.json` in `<path>` if present. Without `--out`, every format writes to stdout.
@@ -65,6 +70,13 @@ Defaults: `--format console`, `--fail-on none`, `--max-listed 100`, config `gher
 - `--max-listed <n>`: console only; how many violations to list individually (0 lists all). Totals always cover every violation.
 - `--timings`: adds elapsed milliseconds per phase (find, parse, rules, total) and the machine details (OS, runtime, architecture, processor count) to the console, JSON and HTML output, for tracking in CI. Off by default, because it makes output differ between runs.
 - `--trx <file>`: test results from a run of the scanned features, to report how long scenarios take (see §4, Test run). Repeat it for several files. Only named files are read; the CLI never looks for one, because it might find an old run. A missing or invalid file exits with code 2. It is separate from `--timings`, which measures the scanner.
+
+Updating:
+
+- `--check-update` prints the installed and latest versions and how to update. `--update` installs the latest release. Each stands alone, without a folder or the other. No other command uses the network or mentions updates.
+- The latest version is read from where `https://github.com/rtriunfo/gherkin-scan/releases/latest` redirects. `GHERKIN_SCAN_RELEASES_URL` can point to another server with the same layout; it exists for the smoke test and must be https, or http on the local machine.
+- `--update` only replaces installs that have `installed-from-archive.txt`. For others it explains how to update and exits with code 4.
+- It checks the archive against `SHA256SUMS.txt` and runs the new executable once before replacing anything. It replaces the skill, then the executable (by renaming, since Windows cannot overwrite a running program), and puts everything back if a step fails. It never downgrades.
 
 File discovery:
 
@@ -79,6 +91,7 @@ File discovery:
 | 1 | Violations at or above `--fail-on` |
 | 2 | Bad arguments, bad config, unreadable TRX file or no feature files |
 | 3 | One or more files failed to parse (others still reported) |
+| 4 | `--update` or `--check-update` failed, or this install cannot update itself |
 
 If both 1 and 3 apply, return 3. If every file fails to parse, return 3.
 
@@ -283,6 +296,8 @@ Constraints:
 - HTML: escaping of hostile scenario text, CSP hashes matching the embedded style and script, no external resources
 - Test run: real TRX files from the demo suite for MSTest (both runners), NUnit and xUnit, with output, paths, machine names and dates removed; ambiguous, unmatched, skipped and invalid input
 - Tests for every exit code, including every file failing to parse
+- Updates against a fake server: newer, same and older versions, bad checksum, no network, interrupted replacement, and each kind of install
+- Release archives: installed, updated and uninstalled on Windows (PowerShell 5.1 and 7) and macOS before publishing, with byte-identical JSON from both
 - CRLF and BOM fixtures give the same results and violation IDs as LF without BOM (protect fixture bytes with `.gitattributes`)
 - Before release, install the package on Windows and run the skill once in Copilot
 - 1,000 feature files scan in under 10 seconds on a developer laptop. The test generates the files in the temp directory; they are not committed.

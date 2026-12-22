@@ -18,6 +18,7 @@ dotnet test --solution GherkinScan.slnx
 - Produce a real TRX for `--trx`: `dotnet test --project samples/reqnroll-demo/ReqnrollDemo.csproj --report-trx --report-trx-filename demo.trx --results-directory samples/reqnroll-demo/TestResults` (two scenarios fail on purpose; not in the solution).
 - Run the tool from source: `dotnet run --project src/GherkinScan.Cli -- samples/corpus --format json`.
 - Install locally as a global tool plus the skill: `./install.sh` (or `./install.ps1`). It packs with a unique `local.<timestamp>` pre-release suffix because `dotnet tool update` ignores unchanged versions.
+- Build and smoke test the macOS archive: `python3 packaging/build.py out/new --version 1.0.1 --platform osx-arm64`, the same with `out/old` and `1.0.0`, then `python3 packaging/smoke_test.py out/new out/old`. It uses a temporary home folder. The Windows archive is only tested in CI.
 - `TreatWarningsAsErrors` is on (`Directory.Build.props`), so any warning fails the build.
 - Projects are listed in `GherkinScan.slnx`; edit it by hand rather than with `dotnet sln add`.
 
@@ -31,7 +32,11 @@ Pipeline, all in `src/GherkinScan.Core`:
 4. With `--trx`, `TestRun/TrxReader` reads test results and `ScenarioMatcher` links them to scenarios by generated class and method name (never guessing); `TestRunStats` holds the figures.
 5. `Reporting/ReportData.Build` computes everything the reports show once (counts, step stats, tags, by-rule, worst files); every format (`ConsoleReport`, `JsonReport`, `MarkdownReport`, `TasksReport`, `HtmlReport`) renders from it, so formats cannot disagree. `ScenarioText` rebuilds scenario text from parsed steps for tasks and HTML.
 
-`src/GherkinScan.Cli/Cli.cs` handles arguments (System.CommandLine), config loading, format dispatch, `--out` / `--out-temp`, and exit codes (0 ok, 1 `--fail-on` breached, 2 bad args/config/no files, 3 parse errors, which wins over 1). `Program.cs` only wires stdout/stderr writers, so tests call `Cli.Run` directly.
+`src/GherkinScan.Cli/Cli.cs` handles arguments (System.CommandLine), config loading, format dispatch, `--out` / `--out-temp`, and exit codes (0 ok, 1 `--fail-on` breached, 2 bad args/config/no files, 3 parse errors, which wins over 1, 4 update failed). `Program.cs` only wires stdout/stderr writers, so tests call `Cli.Run` directly.
+
+`src/GherkinScan.Cli/Updater.cs` handles `--check-update` and `--update`, the only code that may use the network. Tests replace the outside world through `UpdateEnvironment`.
+
+`packaging/` holds `build.py` (release archives for win-x64 and osx-arm64), the installers that go inside them (not the root `install.*`, which install from source) and `smoke_test.py`.
 
 New rule checklist: implement `IScenarioRule` (or extend the duplicate logic), register it in `Analyzer.ScenarioRules`, add pass and fail fixtures under `tests/GherkinScan.Tests/Fixtures/rules/`, and update the rule tables in README and SPEC.
 
@@ -44,6 +49,12 @@ New rule checklist: implement `IScenarioRule` (or extend the duplicate logic), r
 - **Writes nothing into the scanned folder.** Temp output goes to `<OS temp>/gherkin-scan/`.
 - **`samples/ratings.json`** holds expected rule hits per corpus file. If `CorpusCountTests`/`RatingsTests` disagree with it, report the difference and ask; do not edit the expectations to make tests pass. The CLI and skill must never read this file.
 - **Skill and README commands** must work in both PowerShell and zsh (no bash-only syntax), and the skill uses only the `name` and `description` frontmatter fields (shared with GitHub Copilot).
+
+## Releases
+
+- Add a line under `## [Unreleased]` in CHANGELOG.md for each user-visible change.
+- Versions follow semver. Only the release workflow changes the version (`VersionPrefix` in `Directory.Build.props`); never edit it or tag by hand.
+- To release: Actions -> release -> Run workflow. It is a dry run by default.
 
 ## Agent skills
 
