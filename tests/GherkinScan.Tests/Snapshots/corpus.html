@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-FZS/DxKVb40Qs9P7RECyRO1jOOMSo9jb32+cVwHdE84='; script-src 'sha256-ZzGKLVL+klNpQ6yIeuN7v5uclr/MM5hp3Cz8sA6jfjA='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-oznFTmNaocyn0ARqOViVy28XYMsVH3oXuqAeWzcRM7U='; script-src 'sha256-ZzGKLVL+klNpQ6yIeuN7v5uclr/MM5hp3Cz8sA6jfjA='">
 <title>Gherkin scan report</title>
 <style>:root { color-scheme: light dark; --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --card: #f6f8fa;
   --error: #cf222e; --warning: #bf8700; --info: #0969da; --bar: #8250df; --code: #f6f8fa; }
@@ -18,10 +18,23 @@ h2 { font-size: 18px; margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 1
 h3 { font-size: 15px; margin: 20px 0 8px; }
 .muted, footer { color: var(--muted); }
 footer { padding-top: 24px; padding-bottom: 32px; font-size: 12px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+h3.group { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 20px 0 8px; }
+.cards { display: grid; gap: 12px; }
+.cards-3 { grid-template-columns: repeat(3, 1fr); } .cards-2 { grid-template-columns: repeat(2, 1fr); }
+.cards-1 { grid-template-columns: 1fr; } .cards-side { grid-template-columns: 3fr 1fr; }
+@media (max-width: 600px) { .cards-3, .cards-2, .cards-side { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
 .card .value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.card.headline .value { font-size: 32px; line-height: 1.2; }
 .card .label { color: var(--muted); font-size: 12px; }
+.card .sub { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.caption { margin: 8px 0 0; font-size: 13px; }
+.status { margin: 16px 0 0; font-size: 12px; }
+svg.sevbar { display: block; width: 100%; height: 12px; margin: 10px 0 8px; border-radius: 6px; }
+rect.empty { fill: var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; font-size: 13px; font-variant-numeric: tabular-nums; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.swatch.error { background: var(--error); } .swatch.warning { background: var(--warning); } .swatch.info { background: var(--info); }
 .card.error .value { color: var(--error); } .card.warning .value { color: var(--warning); } .card.info .value { color: var(--info); }
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
 svg.chart { width: 100%; height: auto; }
@@ -53,20 +66,35 @@ details summary { cursor: pointer; }
 <main>
 <section aria-labelledby="summary">
 <h2 id="summary">Summary</h2>
-<div class="cards">
+<h3 class="group">Suite size</h3>
+<div class="cards cards-3">
 <div class="card"><div class="value">34</div><div class="label">Files</div></div>
 <div class="card"><div class="value">132</div><div class="label">Scenarios</div></div>
 <div class="card"><div class="value">512</div><div class="label">Steps</div></div>
-<div class="card"><div class="value">188</div><div class="label">Violations</div></div>
-<div class="card"><div class="value">142.42</div><div class="label">Violations per 100 scenarios</div></div>
-<div class="card"><div class="value">60.61%</div><div class="label">Scenarios with violations</div></div>
-<div class="card error"><div class="value">12</div><div class="label">Errors</div></div>
-<div class="card warning"><div class="value">140</div><div class="label">Warnings</div></div>
-<div class="card info"><div class="value">36</div><div class="label">Info</div></div>
-<div class="card"><div class="value">1</div><div class="label">Suppressed</div></div>
-<div class="card"><div class="value">0</div><div class="label">Parse errors</div></div>
 </div>
-<p class="muted">34 features, 1 <code>Rule:</code> blocks, 1 scenario outlines with 3 example rows, 131 untagged scenarios.</p>
+<p class="muted caption">34 features, 1 <code>Rule:</code> block, 1 scenario outline with 3 example rows, 131 untagged scenarios.</p>
+<h3 class="group">Quality</h3>
+<div class="cards cards-2">
+<div class="card headline"><div class="value">142.42</div><div class="label">Violations per 100 scenarios</div></div>
+<div class="card headline"><div class="value">60.61%</div><div class="label">Scenarios with violations</div><div class="sub">80 of 132</div></div>
+</div>
+<h3 class="group">Violations</h3>
+<div class="cards cards-1">
+<div class="card">
+<div class="value">188</div><div class="label">Violations</div>
+<svg class="sevbar" viewBox="0 0 1000 12" preserveAspectRatio="none" role="img" aria-label="12 errors, 140 warnings, 36 info">
+<rect x="0" y="0" width="63" height="12" class="error"><title>12 errors</title></rect>
+<rect x="63" y="0" width="745" height="12" class="warning"><title>140 warnings</title></rect>
+<rect x="808" y="0" width="192" height="12" class="info"><title>36 info</title></rect>
+</svg>
+<ul class="legend">
+<li><span class="swatch error"></span>12 errors</li>
+<li><span class="swatch warning"></span>140 warnings</li>
+<li><span class="swatch info"></span>36 info</li>
+</ul>
+</div>
+</div>
+<p class="muted status">1 suppressed · 0 parse errors · 0 near-duplicate pairs omitted</p>
 </section>
 <section aria-labelledby="charts">
 <h2 id="charts">Charts</h2>

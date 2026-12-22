@@ -153,7 +153,7 @@ Read the two together. Dividing the per-100 figure by the percentage gives the a
 | `json` | Tools, CI and the skill | Everything, in a fixed schema (`schemaVersion: 1`) with stable ordering and violation IDs |
 | `markdown` | Sharing in a PR, wiki or chat | Summary table, Mermaid charts (by rule, worst files, steps per scenario) and a rule-by-file table |
 | `tasks` | Handing work to an LLM or a person | One checkbox task per violation, with the scenario text, the problem, the fix and how to check it is done |
-| `html` | Viewing in a browser | One self-contained page: summary cards, charts, a violations table you can filter by rule, severity or text and sort by column (each row expands to the fix and scenario), rule-by-file table, rules and tags |
+| `html` | Viewing in a browser | One self-contained page: a summary grouped into suite size, the two headline figures and violations by severity, charts, a violations table you can filter by rule, severity or text and sort by column (each row expands to the fix and scenario), rule-by-file table, rules and tags |
 
 The HTML page loads nothing from outside (it works offline and as a CI artifact). Scenario text is escaped, and the page's security policy only lets its own script and style run. The violations table shows up to 1,000 rows; the JSON has them all.
 

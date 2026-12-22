@@ -142,6 +142,43 @@ public partial class HtmlReportTests
         Assert.Equal(Html(), File.ReadAllText(path));
     }
 
+    [Fact]
+    public void Summary_groups_figures_with_singular_and_plural_wording()
+    {
+        var html = Html();
+
+        Assert.Contains("<h3 class=\"group\">Suite size</h3>", html, StringComparison.Ordinal);
+        Assert.Contains("<h3 class=\"group\">Quality</h3>", html, StringComparison.Ordinal);
+        Assert.Contains("34 features, 1 <code>Rule:</code> block, 1 scenario outline with 3 example rows, 131 untagged scenarios.", html, StringComparison.Ordinal);
+        Assert.Contains("<div class=\"sub\">80 of 132</div>", html, StringComparison.Ordinal);
+        Assert.Contains("12 errors</li>", html, StringComparison.Ordinal);
+        Assert.Contains("1 suppressed · 0 parse errors · 0 near-duplicate pairs omitted", html, StringComparison.Ordinal);
+        Assert.Contains("<div class=\"cards cards-1\">", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<div class=\"label\">Parse error", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Parse_errors_get_a_card_and_an_empty_bar_says_no_violations()
+    {
+        using var temp = new TempFolder();
+        temp.Write("clean.feature", """
+            Feature: Loans
+              Scenario: Borrowing a book
+                Given a library member
+                When they borrow a book
+                Then the book is on their loan list
+            """);
+        temp.WriteBytes("broken.feature", File.ReadAllBytes(Path.Combine(TestPaths.Edge, "broken.feature")));
+
+        var html = CliRunner.Run(temp.Path, "--format", "html").Out;
+
+        Assert.Contains("<div class=\"cards cards-side\">", html, StringComparison.Ordinal);
+        Assert.Contains("<div class=\"label\">Parse error</div>", html, StringComparison.Ordinal);
+        Assert.Contains("<title>No violations</title>", html, StringComparison.Ordinal);
+        Assert.Contains("0 suppressed · 0 near-duplicate pairs omitted", html, StringComparison.Ordinal);
+        Assert.Contains("1 feature, 0 <code>Rule:</code> blocks, 0 scenario outlines with 0 example rows, 1 untagged scenario.", html, StringComparison.Ordinal);
+    }
+
     private static string WriteNoDuplicates(TempFolder temp) =>
         temp.Write("config.json", """{ "rules": { "GS008": { "severity": "off" } } }""");
 

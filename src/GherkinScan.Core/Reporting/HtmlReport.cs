@@ -35,10 +35,23 @@ public static class HtmlReport
         h3 { font-size: 15px; margin: 20px 0 8px; }
         .muted, footer { color: var(--muted); }
         footer { padding-top: 24px; padding-bottom: 32px; font-size: 12px; }
-        .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-        .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+        h3.group { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 20px 0 8px; }
+        .cards { display: grid; gap: 12px; }
+        .cards-3 { grid-template-columns: repeat(3, 1fr); } .cards-2 { grid-template-columns: repeat(2, 1fr); }
+        .cards-1 { grid-template-columns: 1fr; } .cards-side { grid-template-columns: 3fr 1fr; }
+        @media (max-width: 600px) { .cards-3, .cards-2, .cards-side { grid-template-columns: 1fr; } }
+        .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
         .card .value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .card.headline .value { font-size: 32px; line-height: 1.2; }
         .card .label { color: var(--muted); font-size: 12px; }
+        .card .sub { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+        .caption { margin: 8px 0 0; font-size: 13px; }
+        .status { margin: 16px 0 0; font-size: 12px; }
+        svg.sevbar { display: block; width: 100%; height: 12px; margin: 10px 0 8px; border-radius: 6px; }
+        rect.empty { fill: var(--line); }
+        .legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; font-size: 13px; font-variant-numeric: tabular-nums; }
+        .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+        .swatch.error { background: var(--error); } .swatch.warning { background: var(--warning); } .swatch.info { background: var(--info); }
         .card.error .value { color: var(--error); } .card.warning .value { color: var(--warning); } .card.info .value { color: var(--info); }
         .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
         svg.chart { width: 100%; height: auto; }
@@ -153,24 +166,51 @@ public static class HtmlReport
 
     private static void Summary(StringBuilder sb, ReportData d)
     {
+        var c = d.Counts;
         L(sb, "<section aria-labelledby=\"summary\">");
         L(sb, "<h2 id=\"summary\">Summary</h2>");
-        L(sb, "<div class=\"cards\">");
-        Card(sb, "Files", N(d.Counts.Files));
-        Card(sb, "Scenarios", N(d.Counts.Scenarios));
-        Card(sb, "Steps", N(d.Counts.Steps));
-        Card(sb, "Violations", N(d.Violations.Count));
-        Card(sb, "Violations per 100 scenarios", d.ViolationsPer100Scenarios.ToString("0.00", CultureInfo.InvariantCulture));
-        Card(sb, "Scenarios with violations", d.ScenariosWithViolationsPercent.ToString("0.00", CultureInfo.InvariantCulture) + "%");
-        Card(sb, "Errors", N(d.Errors), "error");
-        Card(sb, "Warnings", N(d.Warnings), "warning");
-        Card(sb, "Info", N(d.Info), "info");
-        Card(sb, "Suppressed", N(d.Suppressions));
-        Card(sb, "Parse errors", N(d.ParseErrors.Count), d.ParseErrors.Count > 0 ? "error" : null);
+
+        L(sb, "<h3 class=\"group\">Suite size</h3>");
+        L(sb, "<div class=\"cards cards-3\">");
+        Card(sb, "Files", N(c.Files));
+        Card(sb, "Scenarios", N(c.Scenarios));
+        Card(sb, "Steps", N(c.Steps));
+        L(sb, "</div>");
+        L(sb, $"<p class=\"muted caption\">{Count(c.Features, "feature")}, {N(c.Rules)} <code>Rule:</code> {(c.Rules == 1 ? "block" : "blocks")}, {Count(c.ScenarioOutlines, "scenario outline")} with {Count(c.ExampleRows, "example row")}, {N(d.UntaggedScenarios)} untagged {(d.UntaggedScenarios == 1 ? "scenario" : "scenarios")}.</p>");
+
+        L(sb, "<h3 class=\"group\">Quality</h3>");
+        L(sb, "<div class=\"cards cards-2\">");
+        L(sb, $"<div class=\"card headline\"><div class=\"value\">{Decimal(d.ViolationsPer100Scenarios)}</div><div class=\"label\">Violations per 100 scenarios</div></div>");
+        L(sb, $"<div class=\"card headline\"><div class=\"value\">{Decimal(d.ScenariosWithViolationsPercent)}%</div><div class=\"label\">Scenarios with violations</div><div class=\"sub\">{N(d.ScenariosWithViolations)} of {N(c.Scenarios)}</div></div>");
         L(sb, "</div>");
 
-        var c = d.Counts;
-        L(sb, Inv($"<p class=\"muted\">{c.Features} features, {c.Rules} <code>Rule:</code> blocks, {c.ScenarioOutlines} scenario outlines with {c.ExampleRows} example rows, {d.UntaggedScenarios} untagged scenarios.</p>"));
+        var parseErrors = d.ParseErrors.Count;
+        L(sb, "<h3 class=\"group\">Violations</h3>");
+        L(sb, $"<div class=\"cards {(parseErrors > 0 ? "cards-side" : "cards-1")}\">");
+        L(sb, "<div class=\"card\">");
+        L(sb, $"<div class=\"value\">{N(d.Violations.Count)}</div><div class=\"label\">Violations</div>");
+        SeverityBar(sb, d);
+        L(sb, "<ul class=\"legend\">");
+        L(sb, $"<li><span class=\"swatch error\"></span>{Count(d.Errors, "error")}</li>");
+        L(sb, $"<li><span class=\"swatch warning\"></span>{Count(d.Warnings, "warning")}</li>");
+        L(sb, $"<li><span class=\"swatch info\"></span>{N(d.Info)} info</li>");
+        L(sb, "</ul>");
+        L(sb, "</div>");
+        if (parseErrors > 0)
+        {
+            Card(sb, parseErrors == 1 ? "Parse error" : "Parse errors", N(parseErrors), "error");
+        }
+
+        L(sb, "</div>");
+
+        var status = new List<string> { $"{N(d.Suppressions)} suppressed" };
+        if (parseErrors == 0)
+        {
+            status.Add("0 parse errors");
+        }
+
+        status.Add(Count(d.DuplicatePairsOmitted, "near-duplicate pair") + " omitted");
+        L(sb, $"<p class=\"muted status\">{string.Join(" · ", status)}</p>");
         if (d.DuplicatePairsOmitted > 0)
         {
             L(sb, Inv($"<p class=\"note\">{d.DuplicatePairsOmitted} more near-duplicate pairs (GS008) were found but not reported; raise <code>maxPairs</code> in the config to see them.</p>"));
@@ -178,6 +218,39 @@ public static class HtmlReport
 
         L(sb, "</section>");
     }
+
+    /// <summary>One bar split into errors, warnings and info. Integer widths on a 1000-unit scale keep output identical everywhere.</summary>
+    private static void SeverityBar(StringBuilder sb, ReportData d)
+    {
+        const int Scale = 1000;
+        var total = d.Errors + d.Warnings + d.Info;
+        L(sb, $"<svg class=\"sevbar\" viewBox=\"0 0 {Scale} 12\" preserveAspectRatio=\"none\" role=\"img\" aria-label=\"{Count(d.Errors, "error")}, {Count(d.Warnings, "warning")}, {N(d.Info)} info\">");
+        if (total == 0)
+        {
+            L(sb, $"<rect x=\"0\" y=\"0\" width=\"{Scale}\" height=\"12\" class=\"empty\"><title>No violations</title></rect>");
+        }
+        else
+        {
+            var running = 0;
+            foreach (var (value, cls, name) in new[] { (d.Errors, "error", Count(d.Errors, "error")), (d.Warnings, "warning", Count(d.Warnings, "warning")), (d.Info, "info", N(d.Info) + " info") })
+            {
+                var start = running * Scale / total;
+                running += value;
+                var width = running * Scale / total - start;
+                if (value > 0)
+                {
+                    L(sb, $"<rect x=\"{N(start)}\" y=\"0\" width=\"{N(Math.Max(1, width))}\" height=\"12\" class=\"{cls}\"><title>{name}</title></rect>");
+                }
+            }
+        }
+
+        L(sb, "</svg>");
+    }
+
+    /// <summary>"1 error", "2 errors": the count with the noun made plural by adding s.</summary>
+    internal static string Count(int value, string noun) => N(value) + " " + (value == 1 ? noun : noun + "s");
+
+    private static string Decimal(double value) => value.ToString("0.00", CultureInfo.InvariantCulture);
 
     private static void Charts(StringBuilder sb, ReportData d)
     {
