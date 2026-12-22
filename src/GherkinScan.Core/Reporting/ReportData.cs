@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using GherkinScan.Core.Rules;
+using GherkinScan.Core.TestRun;
 
 namespace GherkinScan.Core.Reporting;
 
@@ -42,6 +43,8 @@ public sealed record ReportData(
     IReadOnlyList<TagCount> Tags,
     int UntaggedScenarios,
     double ViolationsPer100Scenarios,
+    int ScenariosWithViolations,
+    double ScenariosWithViolationsPercent,
     int Suppressions,
     int DuplicatePairsOmitted,
     IReadOnlyList<RuleCount> ByRule,
@@ -53,11 +56,18 @@ public sealed record ReportData(
     IReadOnlyList<FileSummary> WorstFiles,
     IReadOnlyList<Violation> Violations,
     IReadOnlyList<ParseError> ParseErrors,
-    RunTimings? Timings)
+    RunTimings? Timings,
+    TestRunStats? TestRun = null)
 {
     public const int WorstFileCount = 10;
 
-    public static ReportData Build(ScanResult scan, AnalysisResult analysis, RunTimings? timings = null)
+    /// <param name="durationLimitsMs">Limits for the test durations histogram; null means the default.</param>
+    public static ReportData Build(
+        ScanResult scan,
+        AnalysisResult analysis,
+        RunTimings? timings = null,
+        IReadOnlyList<TestResult>? testResults = null,
+        IReadOnlyList<int>? durationLimitsMs = null)
     {
         var counts = Statistics.Count(scan);
         var violations = analysis.Violations;
@@ -91,6 +101,8 @@ public sealed record ReportData(
             tags,
             untagged,
             Statistics.Per100(violations.Count, counts.Scenarios),
+            analysis.ScenariosWithViolations,
+            Statistics.Per100(analysis.ScenariosWithViolations, counts.Scenarios),
             analysis.Suppressions,
             analysis.DuplicatePairsOmitted,
             byRule,
@@ -102,7 +114,8 @@ public sealed record ReportData(
             worst,
             violations,
             scan.ParseErrors,
-            timings);
+            timings,
+            testResults is null ? null : TestRunStats.Build(scan, violations, testResults, durationLimitsMs));
     }
 
     private static FileSummary Summarise(string path, bool parsed, int scenarios, IEnumerable<Violation> violations)

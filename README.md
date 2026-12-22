@@ -33,6 +33,7 @@ To uninstall: `dotnet tool uninstall --global gherkin-scan`, then delete the two
 gherkin-scan <path> [--format console|json|markdown|tasks|html] [--out <file> | --out-temp]
              [--config <file>] [--fail-on none|info|warning|error]
              [--max-listed <n>] [--max-tasks <n>] [--no-unicode] [--timings]
+             [--trx <file>]...
 gherkin-scan --list-rules [--config <file>]
 ```
 
@@ -44,6 +45,7 @@ gherkin-scan ./MyProject.Specs --format json --out report.json
 gherkin-scan ./MyProject.Specs --format markdown --out report.md
 gherkin-scan ./MyProject.Specs --format html --out report.html
 gherkin-scan ./MyProject.Specs --format tasks --max-tasks 50 --out-temp
+gherkin-scan ./MyProject.Specs --format html --trx ./TestResults/run.trx --out report.html
 gherkin-scan ./MyProject.Specs --fail-on error
 gherkin-scan --list-rules
 ```
@@ -60,7 +62,8 @@ gherkin-scan --list-rules
 | `--max-listed <n>` | `100` | Console only: how many violations to list (0 lists all) |
 | `--max-tasks <n>` | `0` (all) | Tasks format only: keep the first n tasks |
 | `--no-unicode` | | Console only: draw bars with `#` |
-| `--timings` | | Add per-phase timings and machine details to the console and JSON output (output then differs between runs) |
+| `--timings` | | Add per-phase timings and machine details to the console, JSON and HTML output (output then differs between runs) |
+| `--trx <file>` | | Test results from a run of these features; adds [test durations](#test-durations). Repeat for several files |
 | `--list-rules` | | Print the rules, their severity and fix text |
 
 ### Exit codes
@@ -69,7 +72,7 @@ gherkin-scan --list-rules
 |---|---|
 | 0 | Completed, threshold not breached |
 | 1 | Violations at or above `--fail-on` |
-| 2 | Bad arguments, bad config or no feature files |
+| 2 | Bad arguments, bad config, unreadable TRX file or no feature files |
 | 3 | One or more files failed to parse (the rest are still reported). Takes priority over 1. |
 
 ## Rules
@@ -118,7 +121,8 @@ Put `gherkinscan.json` in the scanned folder, or pass any file with `--config`. 
     "GS006": { "extraWords": ["tap", "swipe"] },
     "GS007": { "severity": "off" },
     "GS008": { "threshold": 0.9, "maxPairs": 500 }
-  }
+  },
+  "testRun": { "durationLimitsMs": [1000, 5000, 10000, 30000, 60000] }
 }
 ```
 
@@ -131,6 +135,48 @@ Put `gherkinscan.json` in the scanned folder, or pass any file with `--config`. 
 | `extraWords` | GS006 | Adds to the word list |
 | `threshold` | GS008 | Similarity from above 0 to 1 (default 0.85) |
 | `maxPairs` | GS008 | Most pairs to report (default 1,000) |
+| `durationLimitsMs` | `testRun` | Limits between the ranges of the test durations histogram, in milliseconds, ascending, 1 to 20 values. The example gives 0-1s, 1-5s, 5-10s, 10-30s, 30-60s and 1min+. Default: 100, 500, 1000, 2000, 5000, 10000, 30000, 60000, 120000, 300000. Only used with `--trx` |
+
+## Headline figures
+
+Every report shows two figures that summarise how many problems a suite has. They are worked out from the reported violations of every severity, after suppressions.
+
+| Figure | How it is worked out | What it tells you |
+|---|---|---|
+| Violations per 100 scenarios | Violations × 100 ÷ scenarios | How dense the problems are. It drops whenever a violation is fixed, even if the scenario still has others. |
+| Scenarios with violations | Scenarios with at least one violation, as a count and a percentage of all scenarios | How widespread the problems are. A scenario counts once, however many rules it breaks. |
+
+The per-100 figure can go above 100, because one scenario can break several rules. For the sample corpus, 188 violations across 132 scenarios give 142.42, or about 1.4 violations per scenario on average. Those violations sit in 80 scenarios (60.61%), so the other 52 have none.
+
+Read the two together. Dividing the per-100 figure by the percentage gives the average number of violations in each affected scenario: 142.42 ÷ 60.61 is about 2.3 for the corpus. A high ratio means the problems are concentrated in scenarios that break several rules each; a ratio near 1 means they are spread thinly, one per scenario. Neither figure weighs severity, so check the error, warning and info counts next to them. A GS008 near-duplicate pair is one violation, but it counts both of its scenarios as having a violation. A Scenario Outline counts as one scenario, however many example rows it has.
+
+## Test durations
+
+Give the scanner a TRX file from a run of the same features, and the console, markdown, HTML and JSON reports show how long scenarios take next to their violations:
+
+```
+gherkin-scan ./MyProject.Specs --trx ./TestResults/run.trx
+```
+
+The report has the total, mean, minimum, median, P90, P95, P99 and maximum, the ten slowest scenarios and files, and the median for scenarios with and without violations. That last one only compares two groups; it does not show that violations slow tests down. The console and HTML reports also chart how many tests fall into each range of durations. The ranges stay the same from run to run so that you can compare reports; set your own with `durationLimitsMs` in the [configuration](#configuration).
+
+- Results are matched by feature and scenario title, for Reqnroll and SpecFlow with MSTest, NUnit or xUnit. Results that fit no scenario, or more than one, are counted in the report and left out of the durations. Check those counts first: many unmatched results usually mean the TRX is from other features or an older version of them.
+- The overall figures and the histogram count each test, so an outline counts once per example row. The slowest lists and the comparison of medians are per scenario, with an outline's rows (and any repeated runs) added up. Skipped tests are left out.
+- The total is the sum of test durations, so it is more than the elapsed time if tests run in parallel.
+- The scanner reads only the files you name. It never picks one up from `TestResults` by itself.
+
+To get a TRX file, use `dotnet test --logger trx` (VSTest) or `dotnet test --report-trx` (Microsoft.Testing.Platform with its TRX extension, which the `MSTest` package includes).
+
+### Try it with the demo suite
+
+`samples/reqnroll-demo` is a small Reqnroll suite with 30 scenarios and made-up delays. From the root of this repository, run its tests, then scan it:
+
+```
+dotnet test --project samples/reqnroll-demo/ReqnrollDemo.csproj --report-trx --report-trx-filename demo.trx --results-directory samples/reqnroll-demo/TestResults
+dotnet run --project src/GherkinScan.Cli -- samples/reqnroll-demo --trx samples/reqnroll-demo/TestResults/demo.trx
+```
+
+The first command takes about ten seconds and ends with an error code. That is expected: two scenarios fail on purpose and two are skipped, so that the report has some of each.
 
 ## Output formats
 
@@ -140,7 +186,7 @@ Put `gherkinscan.json` in the scanned folder, or pass any file with `--config`. 
 | `json` | Tools, CI and the skill | Everything, in a fixed schema (`schemaVersion: 1`) with stable ordering and violation IDs |
 | `markdown` | Sharing in a PR, wiki or chat | Summary table, Mermaid charts (by rule, worst files, steps per scenario) and a rule-by-file table |
 | `tasks` | Handing work to an LLM or a person | One checkbox task per violation, with the scenario text, the problem, the fix and how to check it is done |
-| `html` | Viewing in a browser | One self-contained page: summary cards, charts, a violations table you can filter by rule, severity or text and sort by column (each row expands to the fix and scenario), rule-by-file table, rules and tags |
+| `html` | Viewing in a browser | One self-contained page: a summary grouped into suite size, the two headline figures and violations by severity, charts, a violations table you can filter by rule, severity or text and sort by column (each row expands to the fix and scenario), rule-by-file table, rules and tags |
 
 The HTML page loads nothing from outside (it works offline and as a CI artifact). Scenario text is escaped, and the page's security policy only lets its own script and style run. The violations table shows up to 1,000 rows; the JSON has them all.
 
@@ -201,6 +247,7 @@ dotnet test --solution GherkinScan.slnx
 - `src/GherkinScan.Core`: parsing, statistics, rules and reports
 - `src/GherkinScan.Cli`: arguments, output and exit codes
 - `tests/GherkinScan.Tests`: fixtures for every rule, snapshots for every output format, all exit codes, CRLF/BOM handling, and a 1,000-file performance check
+- `samples/reqnroll-demo`: a runnable suite for producing a TRX file, not part of the solution
 - `samples/`: a rated, synthetic corpus (`ratings.json`) that the tests compare against. The CLI and skill never read it.
 
 To accept an intended change to report output, run the tests with `UPDATE_SNAPSHOTS=1` and review the diff of `tests/GherkinScan.Tests/Snapshots/`.

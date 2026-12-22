@@ -15,8 +15,14 @@ public sealed record RuleConfig(
     double? Threshold = null,
     int? MaxPairs = null);
 
-public sealed record ScanConfig(IReadOnlyList<Glob> Exclude, IReadOnlyDictionary<string, RuleConfig> Rules)
+/// <param name="DurationLimitsMs">Limits between the ranges of the test durations histogram; null means the default.</param>
+public sealed record ScanConfig(
+    IReadOnlyList<Glob> Exclude,
+    IReadOnlyDictionary<string, RuleConfig> Rules,
+    IReadOnlyList<int>? DurationLimitsMs = null)
 {
+    public const int MaxDurationLimits = 20;
+
     public const string DefaultFileName = "gherkinscan.json";
 
     public static ScanConfig Default { get; } = new([], new Dictionary<string, RuleConfig>());
@@ -84,6 +90,7 @@ public sealed record ScanConfig(IReadOnlyList<Glob> Exclude, IReadOnlyDictionary
 
             var exclude = new List<Glob>();
             var rules = new Dictionary<string, RuleConfig>(StringComparer.Ordinal);
+            IReadOnlyList<int>? durationLimits = null;
 
             foreach (var property in root.EnumerateObject())
             {
@@ -100,13 +107,44 @@ public sealed record ScanConfig(IReadOnlyList<Glob> Exclude, IReadOnlyDictionary
                         }
 
                         break;
+                    case "testRun":
+                        durationLimits = ParseTestRun(property.Value);
+                        break;
                     default:
-                        throw new ConfigException($"Unknown config key \"{property.Name}\". Expected \"exclude\" or \"rules\".");
+                        throw new ConfigException($"Unknown config key \"{property.Name}\". Expected \"exclude\", \"rules\" or \"testRun\".");
                 }
             }
 
-            return new ScanConfig(exclude, rules);
+            return new ScanConfig(exclude, rules, durationLimits);
         }
+    }
+
+    private static List<int>? ParseTestRun(JsonElement value)
+    {
+        Expect(value, JsonValueKind.Object, "testRun");
+        List<int>? limits = null;
+        foreach (var property in value.EnumerateObject())
+        {
+            if (property.Name != "durationLimitsMs")
+            {
+                throw new ConfigException($"Unknown setting \"{property.Name}\" for testRun. Allowed: durationLimitsMs.");
+            }
+
+            const string Where = "testRun.durationLimitsMs";
+            Expect(property.Value, JsonValueKind.Array, Where);
+            limits = property.Value.EnumerateArray().Select(v => PositiveInt(v, $"Each value in {Where}")).ToList();
+            if (limits.Count is 0 or > MaxDurationLimits)
+            {
+                throw new ConfigException($"{Where} must have 1 to {MaxDurationLimits} values.");
+            }
+
+            if (limits.Zip(limits.Skip(1)).Any(pair => pair.First >= pair.Second))
+            {
+                throw new ConfigException($"{Where} must be in ascending order without repeats.");
+            }
+        }
+
+        return limits;
     }
 
     private static RuleConfig ParseRule(string id, JsonElement value)

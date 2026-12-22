@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using GherkinScan.Core.Rules;
+using GherkinScan.Core.TestRun;
 
 namespace GherkinScan.Core.Reporting;
 
@@ -35,10 +36,26 @@ public static class HtmlReport
         h3 { font-size: 15px; margin: 20px 0 8px; }
         .muted, footer { color: var(--muted); }
         footer { padding-top: 24px; padding-bottom: 32px; font-size: 12px; }
-        .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-        .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
-        .card .value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        h3.group { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 20px 0 8px; }
+        .cards { display: grid; gap: 12px; } .cards > * { min-width: 0; }
+        .cards-3 { grid-template-columns: repeat(3, 1fr); } .cards-2 { grid-template-columns: repeat(2, 1fr); }
+        .cards-1 { grid-template-columns: 1fr; } .cards-side { grid-template-columns: 3fr 1fr; }
+        @media (max-width: 600px) { .cards-3, .cards-2, .cards-side { grid-template-columns: 1fr; } }
+        .summary-top { display: grid; grid-template-columns: 3fr 2fr; gap: 0 12px; }
+        @media (max-width: 900px) { .summary-top { grid-template-columns: 1fr; } }
+        .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+        .card .value { font-size: 20px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
         .card .label { color: var(--muted); font-size: 12px; }
+        .card .sub { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 6px; }
+        .card.inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+        .card.inline .total { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+        .caption { margin: 8px 0 0; font-size: 13px; }
+        .status { margin: 16px 0 0; font-size: 12px; }
+        svg.sevbar { display: block; flex: 1 1 200px; width: 120px; min-width: 120px; height: 12px; border-radius: 6px; }
+        rect.empty { fill: var(--line); }
+        .legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; font-size: 13px; font-variant-numeric: tabular-nums; }
+        .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+        .swatch.error { background: var(--error); } .swatch.warning { background: var(--warning); } .swatch.info { background: var(--info); }
         .card.error .value { color: var(--error); } .card.warning .value { color: var(--warning); } .card.info .value { color: var(--info); }
         .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
         svg.chart { width: 100%; height: auto; }
@@ -61,9 +78,38 @@ public static class HtmlReport
         .filters select, .filters input { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; min-width: 160px; }
         .zero { color: var(--muted); }
         .note { background: var(--card); border-left: 3px solid var(--warning); padding: 8px 12px; }
+        .tip { position: fixed; z-index: 10; max-width: 340px; padding: 6px 8px; border-radius: 6px; background: var(--fg); color: var(--bg);
+          font-size: 12px; line-height: 1.4; pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
         """;
 
     private const string Script = """
+        (function () {
+          // Chart tooltips: native SVG <title> tooltips are slow or missing in some browsers, so show them at once.
+          // Without script the <title> elements stay and the browser's own tooltips still work.
+          var tip = document.createElement('div');
+          tip.className = 'tip';
+          tip.setAttribute('role', 'tooltip');
+          tip.hidden = true;
+          document.body.appendChild(tip);
+          Array.prototype.forEach.call(document.querySelectorAll('svg title'), function (title) {
+            title.parentNode.setAttribute('data-tip', title.textContent);
+            title.parentNode.removeChild(title);
+          });
+          document.addEventListener('mousemove', function (e) {
+            var el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+            if (!el) { tip.hidden = true; return; }
+            tip.textContent = el.getAttribute('data-tip');
+            tip.hidden = false;
+            var x = e.clientX + 12, y = e.clientY + 16;
+            if (x + tip.offsetWidth > window.innerWidth - 8) { x = Math.max(8, e.clientX - tip.offsetWidth - 12); }
+            if (y + tip.offsetHeight > window.innerHeight - 8) { y = e.clientY - tip.offsetHeight - 12; }
+            tip.style.left = x + 'px';
+            tip.style.top = y + 'px';
+          });
+          document.addEventListener('mouseleave', function () { tip.hidden = true; });
+          window.addEventListener('scroll', function () { tip.hidden = true; }, { passive: true });
+        })();
+
         (function () {
           var table = document.getElementById('v-table');
           if (!table) { return; }
@@ -136,6 +182,7 @@ public static class HtmlReport
 
         Summary(sb, d);
         Charts(sb, d);
+        TestRun(sb, d);
         Violations(sb, d, text);
         RuleFileTable(sb, d);
         RulesTable(sb, d);
@@ -153,23 +200,57 @@ public static class HtmlReport
 
     private static void Summary(StringBuilder sb, ReportData d)
     {
+        var c = d.Counts;
         L(sb, "<section aria-labelledby=\"summary\">");
         L(sb, "<h2 id=\"summary\">Summary</h2>");
-        L(sb, "<div class=\"cards\">");
-        Card(sb, "Files", N(d.Counts.Files));
-        Card(sb, "Scenarios", N(d.Counts.Scenarios));
-        Card(sb, "Steps", N(d.Counts.Steps));
-        Card(sb, "Violations", N(d.Violations.Count));
-        Card(sb, "Per 100 scenarios", d.ViolationsPer100Scenarios.ToString("0.00", CultureInfo.InvariantCulture));
-        Card(sb, "Errors", N(d.Errors), "error");
-        Card(sb, "Warnings", N(d.Warnings), "warning");
-        Card(sb, "Info", N(d.Info), "info");
-        Card(sb, "Suppressed", N(d.Suppressions));
-        Card(sb, "Parse errors", N(d.ParseErrors.Count), d.ParseErrors.Count > 0 ? "error" : null);
+
+        L(sb, "<div class=\"summary-top\">");
+        L(sb, "<div>");
+        L(sb, "<h3 class=\"group\">Suite size</h3>");
+        L(sb, "<div class=\"cards cards-3\">");
+        Card(sb, "Files", N(c.Files));
+        Card(sb, "Scenarios", N(c.Scenarios));
+        Card(sb, "Steps", N(c.Steps));
+        L(sb, "</div>");
+        L(sb, $"<p class=\"muted caption\">{Count(c.Features, "feature")}, {N(c.Rules)} <code>Rule:</code> {(c.Rules == 1 ? "block" : "blocks")}, {Count(c.ScenarioOutlines, "scenario outline")} with {Count(c.ExampleRows, "example row")}, {N(d.UntaggedScenarios)} untagged {(d.UntaggedScenarios == 1 ? "scenario" : "scenarios")}.</p>");
         L(sb, "</div>");
 
-        var c = d.Counts;
-        L(sb, Inv($"<p class=\"muted\">{c.Features} features, {c.Rules} <code>Rule:</code> blocks, {c.ScenarioOutlines} scenario outlines with {c.ExampleRows} example rows, {d.UntaggedScenarios} untagged scenarios.</p>"));
+        L(sb, "<div>");
+        L(sb, "<h3 class=\"group\">Quality</h3>");
+        L(sb, "<div class=\"cards cards-2\">");
+        L(sb, $"<div class=\"card\"><div class=\"value\">{Decimal(d.ViolationsPer100Scenarios)}</div><div class=\"label\">Violations per 100 scenarios</div></div>");
+        L(sb, $"<div class=\"card\"><div class=\"value\">{Decimal(d.ScenariosWithViolationsPercent)}%<span class=\"sub\">{N(d.ScenariosWithViolations)} of {N(c.Scenarios)}</span></div><div class=\"label\">Scenarios with violations</div></div>");
+        L(sb, "</div>");
+        L(sb, "</div>");
+        L(sb, "</div>");
+
+        var parseErrors = d.ParseErrors.Count;
+        L(sb, "<h3 class=\"group\">Violations</h3>");
+        L(sb, $"<div class=\"cards {(parseErrors > 0 ? "cards-side" : "cards-1")}\">");
+        L(sb, "<div class=\"card inline\">");
+        L(sb, $"<div class=\"total\"><span class=\"value\">{N(d.Violations.Count)}</span><span class=\"label\">{(d.Violations.Count == 1 ? "violation" : "violations")}</span></div>");
+        SeverityBar(sb, d);
+        L(sb, "<ul class=\"legend\">");
+        L(sb, $"<li><span class=\"swatch error\"></span>{Count(d.Errors, "error")}</li>");
+        L(sb, $"<li><span class=\"swatch warning\"></span>{Count(d.Warnings, "warning")}</li>");
+        L(sb, $"<li><span class=\"swatch info\"></span>{N(d.Info)} info</li>");
+        L(sb, "</ul>");
+        L(sb, "</div>");
+        if (parseErrors > 0)
+        {
+            Card(sb, parseErrors == 1 ? "Parse error" : "Parse errors", N(parseErrors), "error");
+        }
+
+        L(sb, "</div>");
+
+        var status = new List<string> { $"{N(d.Suppressions)} suppressed" };
+        if (parseErrors == 0)
+        {
+            status.Add("0 parse errors");
+        }
+
+        status.Add(Count(d.DuplicatePairsOmitted, "near-duplicate pair") + " omitted");
+        L(sb, $"<p class=\"muted status\">{string.Join(" · ", status)}</p>");
         if (d.DuplicatePairsOmitted > 0)
         {
             L(sb, Inv($"<p class=\"note\">{d.DuplicatePairsOmitted} more near-duplicate pairs (GS008) were found but not reported; raise <code>maxPairs</code> in the config to see them.</p>"));
@@ -177,6 +258,39 @@ public static class HtmlReport
 
         L(sb, "</section>");
     }
+
+    /// <summary>One bar split into errors, warnings and info. Integer widths on a 1000-unit scale keep output identical everywhere.</summary>
+    private static void SeverityBar(StringBuilder sb, ReportData d)
+    {
+        const int Scale = 1000;
+        var total = d.Errors + d.Warnings + d.Info;
+        L(sb, $"<svg class=\"sevbar\" viewBox=\"0 0 {Scale} 12\" preserveAspectRatio=\"none\" role=\"img\" aria-label=\"{Count(d.Errors, "error")}, {Count(d.Warnings, "warning")}, {N(d.Info)} info\">");
+        if (total == 0)
+        {
+            L(sb, $"<rect x=\"0\" y=\"0\" width=\"{Scale}\" height=\"12\" class=\"empty\"><title>No violations</title></rect>");
+        }
+        else
+        {
+            var running = 0;
+            foreach (var (value, cls, name) in new[] { (d.Errors, "error", Count(d.Errors, "error")), (d.Warnings, "warning", Count(d.Warnings, "warning")), (d.Info, "info", N(d.Info) + " info") })
+            {
+                var start = running * Scale / total;
+                running += value;
+                var width = running * Scale / total - start;
+                if (value > 0)
+                {
+                    L(sb, $"<rect x=\"{N(start)}\" y=\"0\" width=\"{N(Math.Max(1, width))}\" height=\"12\" class=\"{cls}\"><title>{name}</title></rect>");
+                }
+            }
+        }
+
+        L(sb, "</svg>");
+    }
+
+    /// <summary>"1 error", "2 errors": the count with the noun made plural by adding s.</summary>
+    internal static string Count(int value, string noun) => N(value) + " " + (value == 1 ? noun : noun + "s");
+
+    private static string Decimal(double value) => value.ToString("0.00", CultureInfo.InvariantCulture);
 
     private static void Charts(StringBuilder sb, ReportData d)
     {
@@ -186,10 +300,20 @@ public static class HtmlReport
 
         if (d.ByRule.Count > 0)
         {
-            var severity = d.Rules.ToDictionary(r => r.Id, r => r.Severity?.ToName() ?? "bar", StringComparer.Ordinal);
+            var rules = d.Rules.ToDictionary(r => r.Id, StringComparer.Ordinal);
             L(sb, "<div>");
             L(sb, "<h3>Violations by rule</h3>");
-            BarChart(sb, "Violations by rule", d.ByRule.Select(r => new Bar(r.Rule, [(r.Count, severity[r.Rule])])).ToList(), legend: false);
+            BarChart(
+                sb,
+                "Violations by rule",
+                d.ByRule.Select(r =>
+                {
+                    var rule = rules[r.Rule];
+                    var severity = rule.Severity?.ToName() ?? "bar";
+                    var tooltip = Inv($"{r.Rule} ({severity}): {rule.Description} {r.Count} {(r.Count == 1 ? "violation" : "violations")}.");
+                    return new Bar(r.Rule, [(r.Count, severity)], tooltip);
+                }).ToList(),
+                legend: false);
             L(sb, "</div>");
         }
 
@@ -208,11 +332,21 @@ public static class HtmlReport
         BarChart(sb, "Scenarios by step count", steps.Histogram.Select(b => new Bar(b.Label, [(b.Count, "bar")])).ToList(), legend: false);
         L(sb, "</div>");
 
+        if (d.TestRun is { ScenariosRun: > 0 } run)
+        {
+            L(sb, "<div>");
+            L(sb, "<h3>Test durations</h3>");
+            L(sb, $"<p class=\"muted\">{Count(run.TestsRun, "test")}, counting each outline row: min {TestRunText.Duration(run.MinMs)}, median {TestRunText.Duration(run.MedianMs)}, P90 {TestRunText.Duration(run.P90Ms)}, P95 {TestRunText.Duration(run.P95Ms)}, P99 {TestRunText.Duration(run.P99Ms)}, max {TestRunText.Duration(run.MaxMs)}. Ranges can differ in width.</p>");
+            BarChart(sb, "Tests by duration", run.Histogram.Select(b => new Bar(b.Label, [(b.Count, "bar")], $"{b.Label}: {Count(b.Count, "test")}")).ToList(), legend: false);
+            L(sb, "</div>");
+        }
+
         L(sb, "</div>");
         L(sb, "</section>");
     }
 
-    private sealed record Bar(string Label, IReadOnlyList<(int Value, string Class)> Segments)
+    /// <param name="Tooltip">Hover text for the label and bar; defaults to the label, and to the label and value for the bar.</param>
+    private sealed record Bar(string Label, IReadOnlyList<(int Value, string Class)> Segments, string? Tooltip = null)
     {
         public int Total => Segments.Sum(s => s.Value);
     }
@@ -235,7 +369,7 @@ public static class HtmlReport
         {
             var bar = bars[i];
             var y = top + i * RowHeight + 4;
-            L(sb, Inv($"<text x=\"{LabelWidth}\" y=\"{y + 13}\" text-anchor=\"end\"><title>{E(bar.Label)}</title>{E(Shorten(bar.Label))}</text>"));
+            L(sb, Inv($"<text x=\"{LabelWidth}\" y=\"{y + 13}\" text-anchor=\"end\"><title>{E(bar.Tooltip ?? bar.Label)}</title>{E(Shorten(bar.Label))}</text>"));
 
             var x = LabelWidth + 10;
             var running = 0;
@@ -247,7 +381,7 @@ public static class HtmlReport
                 if (value > 0)
                 {
                     width = Math.Max(1, width);
-                    L(sb, Inv($"<rect x=\"{x + start}\" y=\"{y}\" width=\"{width}\" height=\"16\" rx=\"2\" class=\"{cls}\"><title>{E(bar.Label)}: {value}</title></rect>"));
+                    L(sb, Inv($"<rect x=\"{x + start}\" y=\"{y}\" width=\"{width}\" height=\"16\" rx=\"2\" class=\"{cls}\"><title>{E(bar.Tooltip ?? $"{bar.Label}: {value}")}</title></rect>"));
                 }
             }
 
@@ -256,6 +390,57 @@ public static class HtmlReport
         }
 
         L(sb, "</svg>");
+    }
+
+    private static void TestRun(StringBuilder sb, ReportData d)
+    {
+        if (d.TestRun is not { } run)
+        {
+            return;
+        }
+
+        L(sb, "<section aria-labelledby=\"test-run\">");
+        L(sb, "<h2 id=\"test-run\">Test run</h2>");
+        L(sb, $"<p>{E(TestRunText.Results(run))} {E(TestRunText.Scenarios(run, d.Counts.Scenarios))}</p>");
+        if (run.ScenariosRun == 0)
+        {
+            L(sb, "</section>");
+            return;
+        }
+
+        L(sb, "<div class=\"cards cards-3\">");
+        Card(sb, "Total test time", TestRunText.Duration(run.TotalMs));
+        Card(sb, "Median test", TestRunText.Duration(run.MedianMs));
+        Card(sb, "95th percentile", TestRunText.Duration(run.P95Ms));
+        L(sb, "</div>");
+        L(sb, $"<p class=\"muted caption\">{Count(run.TestsRun, "test")}: mean {TestRunText.Duration(run.MeanMs)}, min {TestRunText.Duration(run.MinMs)}, P90 {TestRunText.Duration(run.P90Ms)}, P99 {TestRunText.Duration(run.P99Ms)}, max {TestRunText.Duration(run.MaxMs)}. {E(TestRunText.DurationNote)}</p>");
+        L(sb, $"<p>{E(TestRunText.Comparison(run))} <span class=\"muted\">{E(TestRunText.ComparisonNote)}</span></p>");
+
+        L(sb, "<h3>Slowest scenarios</h3>");
+        L(sb, "<table>");
+        L(sb, "<thead><tr><th>Scenario</th><th>Location</th><th>Outcome</th><th class=\"num\">Time</th><th class=\"num\">Runs</th><th class=\"num\">Slowest run</th><th class=\"num\">Steps</th><th class=\"num\">Violations</th></tr></thead>");
+        L(sb, "<tbody>");
+        foreach (var s in run.SlowestScenarios)
+        {
+            var outcome = s.Outcome == TestOutcome.Failed ? "<span class=\"sev sev-error\">failed</span>" : TestRunText.Outcome(s.Outcome);
+            L(sb, $"<tr><td>{E(s.Scenario)}</td><td><code>{E(s.Path)}:{N(s.Line)}</code></td><td>{outcome}</td><td class=\"num\">{TestRunText.Duration(s.TotalMs)}</td><td class=\"num\">{N(s.Runs)}</td><td class=\"num\">{TestRunText.Duration(s.SlowestRunMs)}</td><td class=\"num\">{N(s.Steps)}</td><td class=\"num\">{N(s.Violations)}</td></tr>");
+        }
+
+        L(sb, "</tbody>");
+        L(sb, "</table>");
+
+        L(sb, "<h3>Slowest files</h3>");
+        L(sb, "<table>");
+        L(sb, "<thead><tr><th>File</th><th class=\"num\">Time</th><th class=\"num\">Scenarios run</th><th class=\"num\">Failed</th></tr></thead>");
+        L(sb, "<tbody>");
+        foreach (var f in run.SlowestFiles)
+        {
+            L(sb, $"<tr><td><code>{E(f.Path)}</code></td><td class=\"num\">{TestRunText.Duration(f.TotalMs)}</td><td class=\"num\">{N(f.Scenarios)}</td><td class=\"num\">{N(f.Failed)}</td></tr>");
+        }
+
+        L(sb, "</tbody>");
+        L(sb, "</table>");
+        L(sb, "</section>");
     }
 
     private static void Violations(StringBuilder sb, ReportData d, ScenarioText text)

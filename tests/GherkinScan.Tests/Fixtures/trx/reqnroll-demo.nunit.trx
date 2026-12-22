@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="431eb5bf-7746-49e3-aee1-371125fbd823" name="demo" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Results>
+    <UnitTestResult executionId="606a4fc3-36fa-47fc-acb5-85760754cd26" testId="fc486171-7f8b-6f2f-705e-62c2c509ec9f" testName="BookingADeliverySlot" duration="00:00:01.2081580" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="e2ecebd9-4d74-41ef-943d-250459ac07c8" testId="065f6f29-3692-1a6a-899e-2b160eedeb85" testName="RefundToTheOriginalCard" duration="00:00:00.4544880" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="c9b471a1-5742-43fc-aa05-912ec9b04061" testId="cdff2775-d08b-285e-4a2d-a71d7e42e05e" testName="QuantityLimitPerProduct(&quot;5&quot;,&quot;4&quot;,&quot;4&quot;,&quot;3&quot;,[&quot;delay:40&quot;])" duration="00:00:00.0417470" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="614cb90c-f2e3-4902-af51-fee12d3d03fc" testId="4810ab6e-21ae-e6ec-af9f-f80c88500943" testName="ReturningAnUnopenedItem" duration="00:00:00.0735160" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="2f85fa51-c4a8-4aee-a2f2-e82af81f70d1" testId="e596d351-6d77-bb23-a28a-8f955afcc031" testName="RecentSearches" duration="00:00:00.0216690" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="1016ee5b-5947-4d0f-9fcd-9ae925d444fe" testId="645111f4-4880-249b-dadb-bc0a2700ccbb" testName="DeliveryByDrone" duration="00:00:00.0000240" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="9da56272-48fe-4fc3-ab59-3bb18f9ee9f9" testId="06662488-221e-8d3b-a579-086d4e5d47cc" testName="PasswordStrength(&quot;correct-horse-staple&quot;,&quot;strong&quot;,&quot;5&quot;,[&quot;delay:15&quot;])" duration="00:00:00.0163620" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="3a2d0f9b-a820-4a95-9c50-e2ab804ae28b" testId="7ad2ec65-0349-4ac9-fd3b-f7dc9290d8e3" testName="SearchingByProductName" duration="00:00:00.3022990" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="0cce5ac8-8c48-4bcb-98e3-09f5eb1ae233" testId="a1caa48c-5703-0b02-3e85-e1e2f8add711" testName="QuantityLimitPerProduct(&quot;5&quot;,&quot;5&quot;,&quot;5&quot;,&quot;4&quot;,[&quot;delay:40&quot;])" duration="00:00:00.0414400" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="7871b732-71a6-4641-96b0-4a2489744a0b" testId="dd98793a-0e30-d4ae-0db4-9745ee673909" testName="SigningInWithAWrongPassword" duration="00:00:00.0458940" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="6b282bd4-606b-46b8-863d-7ab7bbec910f" testId="edc2953d-e539-4613-5834-bee04e8b706e" testName="SigningInWithAPasskey" duration="00:00:00.0001290" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="cb25ece9-e61a-4800-a3f7-7cc82fca5832" testId="4adc8754-5301-cb05-7a20-8430a2602ab5" testName="QuantityLimitPerProduct(&quot;5&quot;,&quot;6&quot;,&quot;5&quot;,&quot;5&quot;,[&quot;delay:40&quot;])" duration="00:00:00.0413629" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="efdc2b12-59a3-4e78-a244-dd3879059f36" testId="d7b8fef7-04c7-806d-9a19-bcf124da1c7b" testName="RemovingTheLastItemEmptiesTheBasket" duration="00:00:00.0321430" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="e6bf7db7-6b2a-4814-8d9d-694f731391fc" testId="61cd30be-231c-27f6-590e-b0bc6a07a551" testName="ReturnAfterTheDeadline" duration="00:00:00.0400190" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="1976d945-c47e-4e2d-b06b-d9359c830b50" testId="73c95a5f-97e8-65a4-ffb0-49b92bed91ea" testName="TrackingAParcel" duration="00:00:00.0628420" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="730811df-1a3b-4802-acfd-c960bc53edf2" testId="a24b68fb-cc54-0068-2aa5-07f909d821c2" testName="AddingAnItemUpdatesTheTotal" duration="00:00:00.0221349" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="951cd82b-2a5d-490b-95ca-1ac3f5c8051e" testId="b1b22d57-7b89-296a-2329-1c9bb6044ad5" testName="CardIsDeclined" duration="00:00:00.4044740" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="2abb5020-2436-4a08-93ac-e5f8aa97b10e" testId="25afb278-4f93-7b6a-6cf5-7a1b13dfe595" testName="ChangingTheEmailAddress" duration="00:00:00.0783400" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="a01f7c73-1e63-46bb-8e79-ce5e6562d595" testId="d2431ccc-3f95-defb-6171-e4ed8315703f" testName="SurchargeByPaymentMethod(&quot;debit&quot;,&quot;0.00&quot;,&quot;4&quot;,[&quot;delay:200&quot;])" duration="00:00:00.2016790" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="93a8e378-89ad-4547-8633-ed10a8d2161c" testId="262cdd95-5084-63a4-c429-181331f30d43" testName="RegisteringANewCustomer" duration="00:00:01.5034940" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="8c9545d7-f95b-47e2-91aa-90f2d64fe14d" testId="6c9bad53-fc06-fa1f-7e42-bc3a5e42b88a" testName="PasswordStrength(&quot;cat&quot;,&quot;weak&quot;,&quot;4&quot;,[&quot;delay:15&quot;])" duration="00:00:00.0207110" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="d998375c-2c55-49f5-a432-dff24c3c1858" testId="0320be0e-5c39-5352-2a1b-23cc354f164a" testName="ChangingASlotTooLate" duration="00:00:00.0489920" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="e246a836-344f-4e13-91b2-e0041968dd52" testId="5c0499f8-b884-a0bc-25f4-bd25822f86b5" testName="ReturnLabel" duration="00:00:00.0303820" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="3e1e67f3-f276-46f7-ab83-c101e98960b4" testId="e55079ce-d0d3-4496-ef86-c1f626c0fd8f" testName="ReturningAWornItem" duration="00:00:00.0855490" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="34e29be6-85f5-4e57-a053-0c5cd50fa558" testId="0cccec49-b3c2-aff5-86aa-09a0ad9cc7d8" testName="SortingByPrice" duration="00:00:00.2235700" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="deb3ccca-20e6-4bfb-a37a-ff1a3bf4596b" testId="9b66aead-ac4a-9cec-639e-b058ad7a2c09" testName="FilteringByColour" duration="00:00:00.0796680" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="75f90eb7-8c48-4981-ac83-76b1d57bc710" testId="9ab28140-84c4-a949-5be2-3b6308571caf" testName="Signed_OutCustomerIsAskedToSignIn" duration="00:00:00.0320950" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="1000dc73-4809-453b-ac11-b3086d652d2f" testId="b0533bab-3dfa-6c27-f047-e7f9a04b9b00" testName="PayingWithAGiftCard" duration="00:00:00.0648400" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="6eb324ae-baf6-416c-8e3c-cfce7a5fc3d5" testId="e1669483-910b-efee-07e3-f4a4c7ecb8a6" testName="ChangingASlotInTime" duration="00:00:00.3554240" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="5de982bc-d06d-483f-b4ca-02aab0f68da7" testId="e88c1cef-23de-3f3f-ccec-3d137efc4a65" testName="NoMatches" duration="00:00:00.0673060" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="ca829754-0215-4dd4-aa6d-9377457ac301" testId="d2bcb0f4-3020-6ec3-1253-98c0e6f9b7f3" testName="SurchargeByPaymentMethod(&quot;invoice&quot;,&quot;2.50&quot;,&quot;5&quot;,[&quot;delay:300&quot;])" duration="00:00:00.3016040" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="0674690b-6a21-44c1-8bd0-ae706c8c39ac" testId="eb7ee302-2e57-21f8-846c-1ca3d4e36525" testName="PayingByCard" duration="00:00:01.8041480" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="8d58ffad-71b9-416f-a01b-747030249000" testId="1d5f7d59-bbed-c6ec-9b9e-35b47bb0b71b" testName="ApplyingADiscountCode" duration="00:00:00.2517600" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+    <UnitTestResult executionId="b0fa4429-be77-421c-9aef-e88a50876b3b" testId="03f2b1b7-aac7-bffe-83f7-81a2d627477b" testName="Signed_OutCustomerIsAskedToSignIn" duration="00:00:00.0320540" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d">
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="SurchargeByPaymentMethod(&quot;debit&quot;,&quot;0.00&quot;,&quot;4&quot;,[&quot;delay:200&quot;])" id="d2431ccc-3f95-defb-6171-e4ed8315703f">
+      <Execution id="a01f7c73-1e63-46bb-8e79-ce5e6562d595" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.CheckoutFeature" name="SurchargeByPaymentMethod(&quot;debit&quot;,&quot;0.00&quot;,&quot;4&quot;,[&quot;delay:200&quot;])" />
+    </UnitTest>
+    <UnitTest name="PayingWithAGiftCard" id="b0533bab-3dfa-6c27-f047-e7f9a04b9b00">
+      <Execution id="1000dc73-4809-453b-ac11-b3086d652d2f" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.CheckoutFeature" name="PayingWithAGiftCard" />
+    </UnitTest>
+    <UnitTest name="ChangingASlotInTime" id="e1669483-910b-efee-07e3-f4a4c7ecb8a6">
+      <Execution id="6eb324ae-baf6-416c-8e3c-cfce7a5fc3d5" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.DeliveryFeature" name="ChangingASlotInTime" />
+    </UnitTest>
+    <UnitTest name="Signed_OutCustomerIsAskedToSignIn" id="9ab28140-84c4-a949-5be2-3b6308571caf">
+      <Execution id="75f90eb7-8c48-4981-ac83-76b1d57bc710" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.BasketFeature" name="Signed_OutCustomerIsAskedToSignIn" />
+    </UnitTest>
+    <UnitTest name="QuantityLimitPerProduct(&quot;5&quot;,&quot;4&quot;,&quot;4&quot;,&quot;3&quot;,[&quot;delay:40&quot;])" id="cdff2775-d08b-285e-4a2d-a71d7e42e05e">
+      <Execution id="c9b471a1-5742-43fc-aa05-912ec9b04061" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.BasketFeature" name="QuantityLimitPerProduct(&quot;5&quot;,&quot;4&quot;,&quot;4&quot;,&quot;3&quot;,[&quot;delay:40&quot;])" />
+    </UnitTest>
+    <UnitTest name="PayingByCard" id="eb7ee302-2e57-21f8-846c-1ca3d4e36525">
+      <Execution id="0674690b-6a21-44c1-8bd0-ae706c8c39ac" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.CheckoutFeature" name="PayingByCard" />
+    </UnitTest>
+    <UnitTest name="Signed_OutCustomerIsAskedToSignIn" id="03f2b1b7-aac7-bffe-83f7-81a2d627477b">
+      <Execution id="b0fa4429-be77-421c-9aef-e88a50876b3b" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.CheckoutFeature" name="Signed_OutCustomerIsAskedToSignIn" />
+    </UnitTest>
+    <UnitTest name="BookingADeliverySlot" id="fc486171-7f8b-6f2f-705e-62c2c509ec9f">
+      <Execution id="606a4fc3-36fa-47fc-acb5-85760754cd26" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.DeliveryFeature" name="BookingADeliverySlot" />
+    </UnitTest>
+    <UnitTest name="RefundToTheOriginalCard" id="065f6f29-3692-1a6a-899e-2b160eedeb85">
+      <Execution id="e2ecebd9-4d74-41ef-943d-250459ac07c8" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.ReturnsFeature" name="RefundToTheOriginalCard" />
+    </UnitTest>
+    <UnitTest name="PasswordStrength(&quot;correct-horse-staple&quot;,&quot;strong&quot;,&quot;5&quot;,[&quot;delay:15&quot;])" id="06662488-221e-8d3b-a579-086d4e5d47cc">
+      <Execution id="9da56272-48fe-4fc3-ab59-3bb18f9ee9f9" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.AccountFeature" name="PasswordStrength(&quot;correct-horse-staple&quot;,&quot;strong&quot;,&quot;5&quot;,[&quot;delay:15&quot;])" />
+    </UnitTest>
+    <UnitTest name="ReturningAWornItem" id="e55079ce-d0d3-4496-ef86-c1f626c0fd8f">
+      <Execution id="3e1e67f3-f276-46f7-ab83-c101e98960b4" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.ReturnsFeature" name="ReturningAWornItem" />
+    </UnitTest>
+    <UnitTest name="ChangingTheEmailAddress" id="25afb278-4f93-7b6a-6cf5-7a1b13dfe595">
+      <Execution id="2abb5020-2436-4a08-93ac-e5f8aa97b10e" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.AccountFeature" name="ChangingTheEmailAddress" />
+    </UnitTest>
+    <UnitTest name="ReturnLabel" id="5c0499f8-b884-a0bc-25f4-bd25822f86b5">
+      <Execution id="e246a836-344f-4e13-91b2-e0041968dd52" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.ReturnsFeature" name="ReturnLabel" />
+    </UnitTest>
+    <UnitTest name="ChangingASlotTooLate" id="0320be0e-5c39-5352-2a1b-23cc354f164a">
+      <Execution id="d998375c-2c55-49f5-a432-dff24c3c1858" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.DeliveryFeature" name="ChangingASlotTooLate" />
+    </UnitTest>
+    <UnitTest name="CardIsDeclined" id="b1b22d57-7b89-296a-2329-1c9bb6044ad5">
+      <Execution id="951cd82b-2a5d-490b-95ca-1ac3f5c8051e" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.CheckoutFeature" name="CardIsDeclined" />
+    </UnitTest>
+    <UnitTest name="ReturningAnUnopenedItem" id="4810ab6e-21ae-e6ec-af9f-f80c88500943">
+      <Execution id="614cb90c-f2e3-4902-af51-fee12d3d03fc" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.ReturnsFeature" name="ReturningAnUnopenedItem" />
+    </UnitTest>
+    <UnitTest name="SortingByPrice" id="0cccec49-b3c2-aff5-86aa-09a0ad9cc7d8">
+      <Execution id="34e29be6-85f5-4e57-a053-0c5cd50fa558" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.SearchFeature" name="SortingByPrice" />
+    </UnitTest>
+    <UnitTest name="ReturnAfterTheDeadline" id="61cd30be-231c-27f6-590e-b0bc6a07a551">
+      <Execution id="e6bf7db7-6b2a-4814-8d9d-694f731391fc" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.ReturnsFeature" name="ReturnAfterTheDeadline" />
+    </UnitTest>
+    <UnitTest name="SearchingByProductName" id="7ad2ec65-0349-4ac9-fd3b-f7dc9290d8e3">
+      <Execution id="3a2d0f9b-a820-4a95-9c50-e2ab804ae28b" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.SearchFeature" name="SearchingByProductName" />
+    </UnitTest>
+    <UnitTest name="SurchargeByPaymentMethod(&quot;invoice&quot;,&quot;2.50&quot;,&quot;5&quot;,[&quot;delay:300&quot;])" id="d2bcb0f4-3020-6ec3-1253-98c0e6f9b7f3">
+      <Execution id="ca829754-0215-4dd4-aa6d-9377457ac301" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.CheckoutFeature" name="SurchargeByPaymentMethod(&quot;invoice&quot;,&quot;2.50&quot;,&quot;5&quot;,[&quot;delay:300&quot;])" />
+    </UnitTest>
+    <UnitTest name="ApplyingADiscountCode" id="1d5f7d59-bbed-c6ec-9b9e-35b47bb0b71b">
+      <Execution id="8d58ffad-71b9-416f-a01b-747030249000" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.BasketFeature" name="ApplyingADiscountCode" />
+    </UnitTest>
+    <UnitTest name="SigningInWithAPasskey" id="edc2953d-e539-4613-5834-bee04e8b706e">
+      <Execution id="6b282bd4-606b-46b8-863d-7ab7bbec910f" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.AccountFeature" name="SigningInWithAPasskey" />
+    </UnitTest>
+    <UnitTest name="QuantityLimitPerProduct(&quot;5&quot;,&quot;5&quot;,&quot;5&quot;,&quot;4&quot;,[&quot;delay:40&quot;])" id="a1caa48c-5703-0b02-3e85-e1e2f8add711">
+      <Execution id="0cce5ac8-8c48-4bcb-98e3-09f5eb1ae233" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.BasketFeature" name="QuantityLimitPerProduct(&quot;5&quot;,&quot;5&quot;,&quot;5&quot;,&quot;4&quot;,[&quot;delay:40&quot;])" />
+    </UnitTest>
+    <UnitTest name="AddingAnItemUpdatesTheTotal" id="a24b68fb-cc54-0068-2aa5-07f909d821c2">
+      <Execution id="730811df-1a3b-4802-acfd-c960bc53edf2" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.BasketFeature" name="AddingAnItemUpdatesTheTotal" />
+    </UnitTest>
+    <UnitTest name="RegisteringANewCustomer" id="262cdd95-5084-63a4-c429-181331f30d43">
+      <Execution id="93a8e378-89ad-4547-8633-ed10a8d2161c" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.AccountFeature" name="RegisteringANewCustomer" />
+    </UnitTest>
+    <UnitTest name="FilteringByColour" id="9b66aead-ac4a-9cec-639e-b058ad7a2c09">
+      <Execution id="deb3ccca-20e6-4bfb-a37a-ff1a3bf4596b" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.SearchFeature" name="FilteringByColour" />
+    </UnitTest>
+    <UnitTest name="TrackingAParcel" id="73c95a5f-97e8-65a4-ffb0-49b92bed91ea">
+      <Execution id="1976d945-c47e-4e2d-b06b-d9359c830b50" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.DeliveryFeature" name="TrackingAParcel" />
+    </UnitTest>
+    <UnitTest name="DeliveryByDrone" id="645111f4-4880-249b-dadb-bc0a2700ccbb">
+      <Execution id="1016ee5b-5947-4d0f-9fcd-9ae925d444fe" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.DeliveryFeature" name="DeliveryByDrone" />
+    </UnitTest>
+    <UnitTest name="RecentSearches" id="e596d351-6d77-bb23-a28a-8f955afcc031">
+      <Execution id="2f85fa51-c4a8-4aee-a2f2-e82af81f70d1" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.SearchFeature" name="RecentSearches" />
+    </UnitTest>
+    <UnitTest name="PasswordStrength(&quot;cat&quot;,&quot;weak&quot;,&quot;4&quot;,[&quot;delay:15&quot;])" id="6c9bad53-fc06-fa1f-7e42-bc3a5e42b88a">
+      <Execution id="8c9545d7-f95b-47e2-91aa-90f2d64fe14d" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.AccountFeature" name="PasswordStrength(&quot;cat&quot;,&quot;weak&quot;,&quot;4&quot;,[&quot;delay:15&quot;])" />
+    </UnitTest>
+    <UnitTest name="NoMatches" id="e88c1cef-23de-3f3f-ccec-3d137efc4a65">
+      <Execution id="5de982bc-d06d-483f-b4ca-02aab0f68da7" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.SearchFeature" name="NoMatches" />
+    </UnitTest>
+    <UnitTest name="QuantityLimitPerProduct(&quot;5&quot;,&quot;6&quot;,&quot;5&quot;,&quot;5&quot;,[&quot;delay:40&quot;])" id="4adc8754-5301-cb05-7a20-8430a2602ab5">
+      <Execution id="cb25ece9-e61a-4800-a3f7-7cc82fca5832" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.BasketFeature" name="QuantityLimitPerProduct(&quot;5&quot;,&quot;6&quot;,&quot;5&quot;,&quot;5&quot;,[&quot;delay:40&quot;])" />
+    </UnitTest>
+    <UnitTest name="SigningInWithAWrongPassword" id="dd98793a-0e30-d4ae-0db4-9745ee673909">
+      <Execution id="7871b732-71a6-4641-96b0-4a2489744a0b" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.AccountFeature" name="SigningInWithAWrongPassword" />
+    </UnitTest>
+    <UnitTest name="RemovingTheLastItemEmptiesTheBasket" id="d7b8fef7-04c7-806d-9a19-bcf124da1c7b">
+      <Execution id="efdc2b12-59a3-4e78-a244-dd3879059f36" />
+      <TestMethod adapterTypeName="executor://nunit3testexecutor/" className="ReqnrollDemo.Features.BasketFeature" name="RemovingTheLastItemEmptiesTheBasket" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="fc486171-7f8b-6f2f-705e-62c2c509ec9f" executionId="606a4fc3-36fa-47fc-acb5-85760754cd26" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="065f6f29-3692-1a6a-899e-2b160eedeb85" executionId="e2ecebd9-4d74-41ef-943d-250459ac07c8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="cdff2775-d08b-285e-4a2d-a71d7e42e05e" executionId="c9b471a1-5742-43fc-aa05-912ec9b04061" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4810ab6e-21ae-e6ec-af9f-f80c88500943" executionId="614cb90c-f2e3-4902-af51-fee12d3d03fc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e596d351-6d77-bb23-a28a-8f955afcc031" executionId="2f85fa51-c4a8-4aee-a2f2-e82af81f70d1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="645111f4-4880-249b-dadb-bc0a2700ccbb" executionId="1016ee5b-5947-4d0f-9fcd-9ae925d444fe" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="06662488-221e-8d3b-a579-086d4e5d47cc" executionId="9da56272-48fe-4fc3-ab59-3bb18f9ee9f9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7ad2ec65-0349-4ac9-fd3b-f7dc9290d8e3" executionId="3a2d0f9b-a820-4a95-9c50-e2ab804ae28b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a1caa48c-5703-0b02-3e85-e1e2f8add711" executionId="0cce5ac8-8c48-4bcb-98e3-09f5eb1ae233" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dd98793a-0e30-d4ae-0db4-9745ee673909" executionId="7871b732-71a6-4641-96b0-4a2489744a0b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="edc2953d-e539-4613-5834-bee04e8b706e" executionId="6b282bd4-606b-46b8-863d-7ab7bbec910f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4adc8754-5301-cb05-7a20-8430a2602ab5" executionId="cb25ece9-e61a-4800-a3f7-7cc82fca5832" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d7b8fef7-04c7-806d-9a19-bcf124da1c7b" executionId="efdc2b12-59a3-4e78-a244-dd3879059f36" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="61cd30be-231c-27f6-590e-b0bc6a07a551" executionId="e6bf7db7-6b2a-4814-8d9d-694f731391fc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="73c95a5f-97e8-65a4-ffb0-49b92bed91ea" executionId="1976d945-c47e-4e2d-b06b-d9359c830b50" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a24b68fb-cc54-0068-2aa5-07f909d821c2" executionId="730811df-1a3b-4802-acfd-c960bc53edf2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b1b22d57-7b89-296a-2329-1c9bb6044ad5" executionId="951cd82b-2a5d-490b-95ca-1ac3f5c8051e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="25afb278-4f93-7b6a-6cf5-7a1b13dfe595" executionId="2abb5020-2436-4a08-93ac-e5f8aa97b10e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d2431ccc-3f95-defb-6171-e4ed8315703f" executionId="a01f7c73-1e63-46bb-8e79-ce5e6562d595" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="262cdd95-5084-63a4-c429-181331f30d43" executionId="93a8e378-89ad-4547-8633-ed10a8d2161c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6c9bad53-fc06-fa1f-7e42-bc3a5e42b88a" executionId="8c9545d7-f95b-47e2-91aa-90f2d64fe14d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0320be0e-5c39-5352-2a1b-23cc354f164a" executionId="d998375c-2c55-49f5-a432-dff24c3c1858" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5c0499f8-b884-a0bc-25f4-bd25822f86b5" executionId="e246a836-344f-4e13-91b2-e0041968dd52" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e55079ce-d0d3-4496-ef86-c1f626c0fd8f" executionId="3e1e67f3-f276-46f7-ab83-c101e98960b4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0cccec49-b3c2-aff5-86aa-09a0ad9cc7d8" executionId="34e29be6-85f5-4e57-a053-0c5cd50fa558" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9b66aead-ac4a-9cec-639e-b058ad7a2c09" executionId="deb3ccca-20e6-4bfb-a37a-ff1a3bf4596b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9ab28140-84c4-a949-5be2-3b6308571caf" executionId="75f90eb7-8c48-4981-ac83-76b1d57bc710" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b0533bab-3dfa-6c27-f047-e7f9a04b9b00" executionId="1000dc73-4809-453b-ac11-b3086d652d2f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e1669483-910b-efee-07e3-f4a4c7ecb8a6" executionId="6eb324ae-baf6-416c-8e3c-cfce7a5fc3d5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e88c1cef-23de-3f3f-ccec-3d137efc4a65" executionId="5de982bc-d06d-483f-b4ca-02aab0f68da7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d2bcb0f4-3020-6ec3-1253-98c0e6f9b7f3" executionId="ca829754-0215-4dd4-aa6d-9377457ac301" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="eb7ee302-2e57-21f8-846c-1ca3d4e36525" executionId="0674690b-6a21-44c1-8bd0-ae706c8c39ac" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1d5f7d59-bbed-c6ec-9b9e-35b47bb0b71b" executionId="8d58ffad-71b9-416f-a01b-747030249000" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="03f2b1b7-aac7-bffe-83f7-81a2d627477b" executionId="b0fa4429-be77-421c-9aef-e88a50876b3b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+</TestRun>

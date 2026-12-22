@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-FZS/DxKVb40Qs9P7RECyRO1jOOMSo9jb32+cVwHdE84='; script-src 'sha256-ZzGKLVL+klNpQ6yIeuN7v5uclr/MM5hp3Cz8sA6jfjA='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-r8mGvibEEFF/sA4jFXgbdZmDCkhF6OOfzegfgCzy+C8='; script-src 'sha256-cf2Fx04xWNpgPHBo9GX2uliWEkLco+DbKCAy4wwscL4='">
 <title>Gherkin scan report</title>
 <style>:root { color-scheme: light dark; --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --card: #f6f8fa;
   --error: #cf222e; --warning: #bf8700; --info: #0969da; --bar: #8250df; --code: #f6f8fa; }
@@ -18,10 +18,26 @@ h2 { font-size: 18px; margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 1
 h3 { font-size: 15px; margin: 20px 0 8px; }
 .muted, footer { color: var(--muted); }
 footer { padding-top: 24px; padding-bottom: 32px; font-size: 12px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
-.card .value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+h3.group { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 20px 0 8px; }
+.cards { display: grid; gap: 12px; } .cards > * { min-width: 0; }
+.cards-3 { grid-template-columns: repeat(3, 1fr); } .cards-2 { grid-template-columns: repeat(2, 1fr); }
+.cards-1 { grid-template-columns: 1fr; } .cards-side { grid-template-columns: 3fr 1fr; }
+@media (max-width: 600px) { .cards-3, .cards-2, .cards-side { grid-template-columns: 1fr; } }
+.summary-top { display: grid; grid-template-columns: 3fr 2fr; gap: 0 12px; }
+@media (max-width: 900px) { .summary-top { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.card .value { font-size: 20px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .card .label { color: var(--muted); font-size: 12px; }
+.card .sub { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 6px; }
+.card.inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.card.inline .total { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.caption { margin: 8px 0 0; font-size: 13px; }
+.status { margin: 16px 0 0; font-size: 12px; }
+svg.sevbar { display: block; flex: 1 1 200px; width: 120px; min-width: 120px; height: 12px; border-radius: 6px; }
+rect.empty { fill: var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; font-size: 13px; font-variant-numeric: tabular-nums; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.swatch.error { background: var(--error); } .swatch.warning { background: var(--warning); } .swatch.info { background: var(--info); }
 .card.error .value { color: var(--error); } .card.warning .value { color: var(--warning); } .card.info .value { color: var(--info); }
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
 svg.chart { width: 100%; height: auto; }
@@ -43,7 +59,9 @@ details summary { cursor: pointer; }
 .filters label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); }
 .filters select, .filters input { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; min-width: 160px; }
 .zero { color: var(--muted); }
-.note { background: var(--card); border-left: 3px solid var(--warning); padding: 8px 12px; }</style>
+.note { background: var(--card); border-left: 3px solid var(--warning); padding: 8px 12px; }
+.tip { position: fixed; z-index: 10; max-width: 340px; padding: 6px 8px; border-radius: 6px; background: var(--fg); color: var(--bg);
+  font-size: 12px; line-height: 1.4; pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }</style>
 </head>
 <body>
 <header>
@@ -53,19 +71,41 @@ details summary { cursor: pointer; }
 <main>
 <section aria-labelledby="summary">
 <h2 id="summary">Summary</h2>
-<div class="cards">
+<div class="summary-top">
+<div>
+<h3 class="group">Suite size</h3>
+<div class="cards cards-3">
 <div class="card"><div class="value">34</div><div class="label">Files</div></div>
 <div class="card"><div class="value">132</div><div class="label">Scenarios</div></div>
 <div class="card"><div class="value">512</div><div class="label">Steps</div></div>
-<div class="card"><div class="value">188</div><div class="label">Violations</div></div>
-<div class="card"><div class="value">142.42</div><div class="label">Per 100 scenarios</div></div>
-<div class="card error"><div class="value">12</div><div class="label">Errors</div></div>
-<div class="card warning"><div class="value">140</div><div class="label">Warnings</div></div>
-<div class="card info"><div class="value">36</div><div class="label">Info</div></div>
-<div class="card"><div class="value">1</div><div class="label">Suppressed</div></div>
-<div class="card"><div class="value">0</div><div class="label">Parse errors</div></div>
 </div>
-<p class="muted">34 features, 1 <code>Rule:</code> blocks, 1 scenario outlines with 3 example rows, 131 untagged scenarios.</p>
+<p class="muted caption">34 features, 1 <code>Rule:</code> block, 1 scenario outline with 3 example rows, 131 untagged scenarios.</p>
+</div>
+<div>
+<h3 class="group">Quality</h3>
+<div class="cards cards-2">
+<div class="card"><div class="value">142.42</div><div class="label">Violations per 100 scenarios</div></div>
+<div class="card"><div class="value">60.61%<span class="sub">80 of 132</span></div><div class="label">Scenarios with violations</div></div>
+</div>
+</div>
+</div>
+<h3 class="group">Violations</h3>
+<div class="cards cards-1">
+<div class="card inline">
+<div class="total"><span class="value">188</span><span class="label">violations</span></div>
+<svg class="sevbar" viewBox="0 0 1000 12" preserveAspectRatio="none" role="img" aria-label="12 errors, 140 warnings, 36 info">
+<rect x="0" y="0" width="63" height="12" class="error"><title>12 errors</title></rect>
+<rect x="63" y="0" width="745" height="12" class="warning"><title>140 warnings</title></rect>
+<rect x="808" y="0" width="192" height="12" class="info"><title>36 info</title></rect>
+</svg>
+<ul class="legend">
+<li><span class="swatch error"></span>12 errors</li>
+<li><span class="swatch warning"></span>140 warnings</li>
+<li><span class="swatch info"></span>36 info</li>
+</ul>
+</div>
+</div>
+<p class="muted status">1 suppressed · 0 parse errors · 0 near-duplicate pairs omitted</p>
 </section>
 <section aria-labelledby="charts">
 <h2 id="charts">Charts</h2>
@@ -73,29 +113,29 @@ details summary { cursor: pointer; }
 <div>
 <h3>Violations by rule</h3>
 <svg class="chart" viewBox="0 0 640 196" role="img" aria-label="Violations by rule">
-<text x="200" y="17" text-anchor="end"><title>GS001</title>GS001</text>
-<rect x="210" y="4" width="46" height="16" rx="2" class="error"><title>GS001: 6</title></rect>
+<text x="200" y="17" text-anchor="end"><title>GS001 (error): Scenario has no Then. 6 violations.</title>GS001</text>
+<rect x="210" y="4" width="46" height="16" rx="2" class="error"><title>GS001 (error): Scenario has no Then. 6 violations.</title></rect>
 <text x="262" y="17" class="value">6</text>
-<text x="200" y="41" text-anchor="end"><title>GS002</title>GS002</text>
-<rect x="210" y="28" width="46" height="16" rx="2" class="error"><title>GS002: 6</title></rect>
+<text x="200" y="41" text-anchor="end"><title>GS002 (error): Scenario has no When. 6 violations.</title>GS002</text>
+<rect x="210" y="28" width="46" height="16" rx="2" class="error"><title>GS002 (error): Scenario has no When. 6 violations.</title></rect>
 <text x="262" y="41" class="value">6</text>
-<text x="200" y="65" text-anchor="end"><title>GS003</title>GS003</text>
-<rect x="210" y="52" width="325" height="16" rx="2" class="warning"><title>GS003: 42</title></rect>
+<text x="200" y="65" text-anchor="end"><title>GS003 (warning): More than one When action (including And/But after When). 42 violations.</title>GS003</text>
+<rect x="210" y="52" width="325" height="16" rx="2" class="warning"><title>GS003 (warning): More than one When action (including And/But after When). 42 violations.</title></rect>
 <text x="541" y="65" class="value">42</text>
-<text x="200" y="89" text-anchor="end"><title>GS004</title>GS004</text>
-<rect x="210" y="76" width="46" height="16" rx="2" class="warning"><title>GS004: 6</title></rect>
+<text x="200" y="89" text-anchor="end"><title>GS004 (warning): Given or When appears after Then. 6 violations.</title>GS004</text>
+<rect x="210" y="76" width="46" height="16" rx="2" class="warning"><title>GS004 (warning): Given or When appears after Then. 6 violations.</title></rect>
 <text x="262" y="89" class="value">6</text>
-<text x="200" y="113" text-anchor="end"><title>GS005</title>GS005</text>
-<rect x="210" y="100" width="93" height="16" rx="2" class="warning"><title>GS005: 12</title></rect>
+<text x="200" y="113" text-anchor="end"><title>GS005 (warning): More than 8 steps, excluding Background. 12 violations.</title>GS005</text>
+<rect x="210" y="100" width="93" height="16" rx="2" class="warning"><title>GS005 (warning): More than 8 steps, excluding Background. 12 violations.</title></rect>
 <text x="309" y="113" class="value">12</text>
-<text x="200" y="137" text-anchor="end"><title>GS006</title>GS006</text>
-<rect x="210" y="124" width="240" height="16" rx="2" class="warning"><title>GS006: 31</title></rect>
+<text x="200" y="137" text-anchor="end"><title>GS006 (warning): UI implementation language (click, button, textbox, dropdown, CSS/XPath selectors). 31 violations.</title>GS006</text>
+<rect x="210" y="124" width="240" height="16" rx="2" class="warning"><title>GS006 (warning): UI implementation language (click, button, textbox, dropdown, CSS/XPath selectors). 31 violations.</title></rect>
 <text x="456" y="137" class="value">31</text>
-<text x="200" y="161" text-anchor="end"><title>GS007</title>GS007</text>
-<rect x="210" y="148" width="380" height="16" rx="2" class="warning"><title>GS007: 49</title></rect>
+<text x="200" y="161" text-anchor="end"><title>GS007 (warning): Vague outcome in Then (&quot;works&quot;, &quot;correctly&quot;, &quot;as expected&quot;, &quot;successfully&quot;). 49 violations.</title>GS007</text>
+<rect x="210" y="148" width="380" height="16" rx="2" class="warning"><title>GS007 (warning): Vague outcome in Then (&quot;works&quot;, &quot;correctly&quot;, &quot;as expected&quot;, &quot;successfully&quot;). 49 violations.</title></rect>
 <text x="596" y="161" class="value">49</text>
-<text x="200" y="185" text-anchor="end"><title>GS008</title>GS008</text>
-<rect x="210" y="172" width="279" height="16" rx="2" class="info"><title>GS008: 36</title></rect>
+<text x="200" y="185" text-anchor="end"><title>GS008 (info): Near-duplicate scenarios. 36 violations.</title>GS008</text>
+<rect x="210" y="172" width="279" height="16" rx="2" class="info"><title>GS008 (info): Near-duplicate scenarios. 36 violations.</title></rect>
 <text x="495" y="185" class="value">36</text>
 </svg>
 </div>
@@ -1396,6 +1436,33 @@ details summary { cursor: pointer; }
 </main>
 <footer>Generated by gherkin-scan. The same input always gives the same report; the JSON format has the full data.</footer>
 <script>(function () {
+  // Chart tooltips: native SVG <title> tooltips are slow or missing in some browsers, so show them at once.
+  // Without script the <title> elements stay and the browser's own tooltips still work.
+  var tip = document.createElement('div');
+  tip.className = 'tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  Array.prototype.forEach.call(document.querySelectorAll('svg title'), function (title) {
+    title.parentNode.setAttribute('data-tip', title.textContent);
+    title.parentNode.removeChild(title);
+  });
+  document.addEventListener('mousemove', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (!el) { tip.hidden = true; return; }
+    tip.textContent = el.getAttribute('data-tip');
+    tip.hidden = false;
+    var x = e.clientX + 12, y = e.clientY + 16;
+    if (x + tip.offsetWidth > window.innerWidth - 8) { x = Math.max(8, e.clientX - tip.offsetWidth - 12); }
+    if (y + tip.offsetHeight > window.innerHeight - 8) { y = e.clientY - tip.offsetHeight - 12; }
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  });
+  document.addEventListener('mouseleave', function () { tip.hidden = true; });
+  window.addEventListener('scroll', function () { tip.hidden = true; }, { passive: true });
+})();
+
+(function () {
   var table = document.getElementById('v-table');
   if (!table) { return; }
   var body = table.tBodies[0];

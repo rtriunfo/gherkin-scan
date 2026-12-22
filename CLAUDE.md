@@ -15,6 +15,7 @@ dotnet test --solution GherkinScan.slnx
 
 - Tests use xUnit v3 on Microsoft.Testing.Platform (set in `global.json`). Run one class or test with xUnit's MTP filters, e.g. `dotnet test --solution GherkinScan.slnx --filter-class "*HtmlReportTests"` or `--filter-method "*Content_security_policy*"`.
 - Accept an intended report change: run tests with `UPDATE_SNAPSHOTS=1`, then review the diff in `tests/GherkinScan.Tests/Snapshots/` (JSON, markdown, tasks and HTML output for `samples/corpus/`; `toolVersion` is masked).
+- Produce a real TRX for `--trx`: `dotnet test --project samples/reqnroll-demo/ReqnrollDemo.csproj --report-trx --report-trx-filename demo.trx --results-directory samples/reqnroll-demo/TestResults` (two scenarios fail on purpose; not in the solution).
 - Run the tool from source: `dotnet run --project src/GherkinScan.Cli -- samples/corpus --format json`.
 - Install locally as a global tool plus the skill: `./install.sh` (or `./install.ps1`). It packs with a unique `local.<timestamp>` pre-release suffix because `dotnet tool update` ignores unchanged versions.
 - `TreatWarningsAsErrors` is on (`Directory.Build.props`), so any warning fails the build.
@@ -27,7 +28,8 @@ Pipeline, all in `src/GherkinScan.Core`:
 1. `FeatureFileFinder` + `ScanConfig.IsExcluded` find files (skips bin/obj/.git/node_modules, no symlinks; excludes use the custom `Configuration/Glob`, case-sensitive, on forward-slash relative paths).
 2. `FeatureFileParser` parses each file with the official `Gherkin` NuGet parser into the model in `Model.cs`. Never parse feature files with regex. Unreadable or non-UTF-8 files become `ParseError`s; `Scanner.Scan` returns a `ScanResult`.
 3. `Rules/Analyzer.Analyze` runs each `IScenarioRule` (GS001 to GS007, in `ScenarioRules.cs` and `TextRules.cs`) per scenario, then `DuplicateRule` (GS008, cross-file Jaccard with size and prefix filtering, capped by `maxPairs`). It applies configured severities and `@scan-ignore:` suppression tags and returns violations in a stable order. Each rule's fixed description and fix text live on the rule itself.
-4. `Reporting/ReportData.Build` computes everything the reports show once (counts, step stats, tags, by-rule, worst files); every format (`ConsoleReport`, `JsonReport`, `MarkdownReport`, `TasksReport`, `HtmlReport`) renders from it, so formats cannot disagree. `ScenarioText` rebuilds scenario text from parsed steps for tasks and HTML.
+4. With `--trx`, `TestRun/TrxReader` reads test results and `ScenarioMatcher` links them to scenarios by generated class and method name (never guessing); `TestRunStats` holds the figures.
+5. `Reporting/ReportData.Build` computes everything the reports show once (counts, step stats, tags, by-rule, worst files); every format (`ConsoleReport`, `JsonReport`, `MarkdownReport`, `TasksReport`, `HtmlReport`) renders from it, so formats cannot disagree. `ScenarioText` rebuilds scenario text from parsed steps for tasks and HTML.
 
 `src/GherkinScan.Cli/Cli.cs` handles arguments (System.CommandLine), config loading, format dispatch, `--out` / `--out-temp`, and exit codes (0 ok, 1 `--fail-on` breached, 2 bad args/config/no files, 3 parse errors, which wins over 1). `Program.cs` only wires stdout/stderr writers, so tests call `Cli.Run` directly.
 
@@ -42,3 +44,17 @@ New rule checklist: implement `IScenarioRule` (or extend the duplicate logic), r
 - **Writes nothing into the scanned folder.** Temp output goes to `<OS temp>/gherkin-scan/`.
 - **`samples/ratings.json`** holds expected rule hits per corpus file. If `CorpusCountTests`/`RatingsTests` disagree with it, report the difference and ask; do not edit the expectations to make tests pass. The CLI and skill must never read this file.
 - **Skill and README commands** must work in both PowerShell and zsh (no bash-only syntax), and the skill uses only the `name` and `description` frontmatter fields (shared with GitHub Copilot).
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues in `rtriunfo/gherkin-scan` (public), managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

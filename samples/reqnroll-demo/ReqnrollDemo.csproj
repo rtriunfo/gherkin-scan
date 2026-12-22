@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A demo suite that produces a real TRX file for trying out "gherkin-scan" with "trx" input. Not part of GherkinScan.slnx. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <!-- Reqnroll looks up the en-US culture, which invariant mode does not allow. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.5.3" />
+    <PackageReference Include="Reqnroll.MSTest" Version="3.3.4" />
+  </ItemGroup>
+</Project>

@@ -10,6 +10,7 @@ You turn the output of the `gherkin-scan` CLI into prioritised, evidence-based i
 ## Inputs
 
 - **Target folder**: the path the user gives. If they give none, use the root of the open workspace. Quote paths that contain spaces.
+- **Test results** (optional): a TRX file the user gives. Do not search for one; it could be from an old run.
 - **Review file location** (step 7): a path the user gives, otherwise the same OS temp folder the CLI writes to. Never write into the target project.
 
 ## Steps
@@ -25,6 +26,8 @@ gherkin-scan "<target>" --format tasks --out-temp
 gherkin-scan "<target>" --format html --out-temp
 ```
 
+If the user gave a TRX file, add `--trx "<file>"` to each command. If they did not, do not mention test durations.
+
 You do not need to read the HTML report; it is for the user to open in a browser.
 
 Exit codes:
@@ -33,7 +36,7 @@ Exit codes:
 |---|---|---|
 | 0 | Completed | Continue |
 | 1 | Violations at or above `--fail-on` (not used here) | Continue |
-| 2 | Bad arguments, bad config or no feature files | Stop. Report the error text and stop the review. |
+| 2 | Bad arguments, bad config, unreadable TRX file or no feature files | Stop. Report the error text and stop the review. |
 | 3 | Some files failed to parse | Continue, and list the parse errors in your report |
 
 If `gherkin-scan` is not found, stop and tell the user to run `install.ps1` (Windows) or `install.sh` (macOS/Linux) from the gherkin-scan repository, then open a new terminal so the tool is on the PATH.
@@ -42,13 +45,15 @@ If `gherkin-scan` is not found, stop and tell the user to run `install.ps1` (Win
 
 Read the JSON file from step 1. Its fields appear in this order, so for large suites read the start of the file first and stop before `violations` unless you need specific entries:
 
-`summary`, `stats`, `rules`, `files`, `worstFiles`, `violations`, `parseErrors`.
+`summary`, `stats`, `rules`, `files`, `worstFiles`, `violations`, `parseErrors`, then `testRun` if you passed `--trx`.
 
 Paths in the report are relative to the target folder and use forward slashes.
 
 ### 3. Report the headline statistics
 
-Copy these exactly from `summary` and `stats`: files, scenarios, violations, violations per 100 scenarios, errors, warnings, info, suppressions, parse errors, steps per scenario (mean, median, p95, max), untagged scenarios, and violation counts by rule. If `summary.duplicatePairsOmitted` is above 0, say so.
+Copy these exactly from `summary` and `stats`: files, scenarios, violations, violations per 100 scenarios, scenarios with violations (count and percentage), errors, warnings, info, suppressions, parse errors, steps per scenario (mean, median, p95, max), untagged scenarios, and violation counts by rule. If `summary.duplicatePairsOmitted` is above 0, say so.
+
+If there is a `testRun` block, also copy its result counts, scenario counts and `durationMs` figures, and list the slowest scenarios. Say how many results were unmatched or ambiguous. Do not claim that violations make tests slow: the medians with and without violations are only a comparison.
 
 ### 4. Choose and read the sample
 

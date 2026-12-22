@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using GherkinScan.Core.Rules;
+using GherkinScan.Core.TestRun;
 
 namespace GherkinScan.Core.Reporting;
 
@@ -56,6 +57,7 @@ public static class ConsoleReport
         Row(sb, "  warning", data.Warnings);
         Row(sb, "  info", data.Info);
         Line(sb, Inv($"  {"Per 100 scenarios",-20}{data.ViolationsPer100Scenarios,8:0.00}"));
+        Line(sb, Inv($"  {"Scenarios affected",-20}{data.ScenariosWithViolations,8} ({data.ScenariosWithViolationsPercent:0.00}%)"));
         Row(sb, "Suppressed", data.Suppressions);
         Row(sb, "Parse errors", data.ParseErrors.Count);
         if (data.DuplicatePairsOmitted > 0)
@@ -84,6 +86,11 @@ public static class ConsoleReport
             {
                 Line(sb, Inv($"  {file.Errors,4} {file.Warnings,4}  {file.Path}"));
             }
+        }
+
+        if (data.TestRun is { } run)
+        {
+            TestRun(sb, run, counts.Scenarios, unicode);
         }
 
         if (data.Violations.Count > 0)
@@ -123,6 +130,44 @@ public static class ConsoleReport
         }
 
         return sb.ToString();
+    }
+
+    private static void TestRun(StringBuilder sb, TestRunStats run, int scenarios, bool unicode)
+    {
+        Line(sb);
+        Line(sb, "Test run");
+        Line(sb, $"  {TestRunText.Results(run)}");
+        Line(sb, $"  {TestRunText.Scenarios(run, scenarios)}");
+        if (run.ScenariosRun == 0)
+        {
+            return;
+        }
+
+        Line(sb, Inv($"  Durations of {run.TestsRun} tests: {TestRunText.Durations(run)}"));
+        Line(sb, $"  {TestRunText.Comparison(run)}");
+        Line(sb);
+        Line(sb, "Test durations (tests per bucket)");
+        var width = Math.Max(10, run.Histogram.Max(b => b.Label.Length));
+        var most = run.Histogram.Max(b => b.Count);
+        Line(sb, $"  {"Bucket".PadRight(width)}  Count");
+        foreach (var bucket in run.Histogram)
+        {
+            Line(sb, Inv($"  {bucket.Label.PadRight(width)}  {bucket.Count,5}  {Bar(bucket.Count, most, unicode)}").TrimEnd());
+        }
+        Line(sb);
+        Line(sb, "Slowest scenarios (time, runs, steps, violations)");
+        foreach (var s in run.SlowestScenarios)
+        {
+            var failed = s.Outcome == TestOutcome.Failed ? "  failed" : "";
+            Line(sb, Inv($"  {TestRunText.Duration(s.TotalMs),9} {s.Runs,4} {s.Steps,4} {s.Violations,4}  {s.Path}:{s.Line}  [{s.Scenario}]{failed}"));
+        }
+
+        Line(sb);
+        Line(sb, "Slowest files (time, scenarios run, failed)");
+        foreach (var f in run.SlowestFiles)
+        {
+            Line(sb, Inv($"  {TestRunText.Duration(f.TotalMs),9} {f.Scenarios,4} {f.Failed,4}  {f.Path}"));
+        }
     }
 
     /// <summary>Text for <c>--list-rules</c>.</summary>
