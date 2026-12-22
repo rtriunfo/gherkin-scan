@@ -5,6 +5,7 @@ using GherkinScan.Core;
 using GherkinScan.Core.Configuration;
 using GherkinScan.Core.Reporting;
 using GherkinScan.Core.Rules;
+using GherkinScan.Core.TestRun;
 
 namespace GherkinScan.Cli;
 
@@ -31,7 +32,8 @@ public static class Cli
         bool ListRules,
         bool NoUnicode,
         int MaxTasks,
-        bool OutTemp);
+        bool OutTemp,
+        string[] TrxFiles);
 
     public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
     {
@@ -88,6 +90,11 @@ public static class Cli
             Description = "Include elapsed times and machine details. Output then differs between runs.",
         };
 
+        var trxOption = new Option<string[]>("--trx")
+        {
+            Description = "Test results (TRX) from a run of these features, to report how long scenarios take. Repeat for several files.",
+        };
+
         var noUnicodeOption = new Option<bool>("--no-unicode")
         {
             Description = "Console only: draw bars with '#' instead of block characters.",
@@ -121,6 +128,7 @@ public static class Cli
             failOnOption,
             maxListedOption,
             timingsOption,
+            trxOption,
             noUnicodeOption,
             maxTasksOption,
             listRulesOption,
@@ -138,7 +146,8 @@ public static class Cli
                 parseResult.GetValue(listRulesOption),
                 parseResult.GetValue(noUnicodeOption),
                 parseResult.GetValue(maxTasksOption),
-                parseResult.GetValue(outTempOption)),
+                parseResult.GetValue(outTempOption),
+                parseResult.GetValue(trxOption) ?? []),
             stdout,
             stderr));
 
@@ -193,6 +202,20 @@ public static class Cli
             return ExitCodes.BadInput;
         }
 
+        IReadOnlyList<TestResult>? testResults = null;
+        if (settings.TrxFiles.Length > 0)
+        {
+            try
+            {
+                testResults = TrxReader.ReadFiles(settings.TrxFiles);
+            }
+            catch (TrxException ex)
+            {
+                stderr.WriteLine(ex.Message);
+                return ExitCodes.BadInput;
+            }
+        }
+
         var scan = Scanner.Scan(settings.Path, config);
         if (scan.FilesFound == 0)
         {
@@ -203,7 +226,7 @@ public static class Cli
 
         var analysis = Analyzer.Analyze(scan, config);
         var timings = settings.Timings ? RunTimings.From(scan, analysis, clock.Elapsed) : null;
-        var data = ReportData.Build(scan, analysis, timings);
+        var data = ReportData.Build(scan, analysis, timings, testResults, config.DurationLimitsMs);
 
         var report = settings.Format switch
         {

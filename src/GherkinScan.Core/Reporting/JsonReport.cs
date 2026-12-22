@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using GherkinScan.Core.Rules;
+using GherkinScan.Core.TestRun;
 
 namespace GherkinScan.Core.Reporting;
 
@@ -31,6 +32,96 @@ public static class JsonReport
         }
 
         return Encoding.UTF8.GetString(stream.ToArray()) + "\n";
+    }
+
+    private static void WriteTestRun(Utf8JsonWriter w, TestRunStats run)
+    {
+        w.WriteStartObject("testRun");
+
+        w.WriteStartObject("results");
+        w.WriteNumber("total", run.Results);
+        w.WriteNumber("matched", run.Matched);
+        w.WriteNumber("unmatched", run.Unmatched);
+        w.WriteNumber("ambiguous", run.Ambiguous);
+        w.WriteEndObject();
+
+        w.WriteStartObject("scenarios");
+        w.WriteNumber("run", run.ScenariosRun);
+        w.WriteNumber("passed", run.Passed);
+        w.WriteNumber("failed", run.Failed);
+        w.WriteNumber("skipped", run.Skipped);
+        w.WriteNumber("withoutResult", run.WithoutResult);
+        w.WriteEndObject();
+
+        w.WriteStartObject("durationMs");
+        w.WriteNumber("tests", run.TestsRun);
+        w.WriteNumber("total", run.TotalMs);
+        w.WriteNumber("mean", run.MeanMs);
+        w.WriteNumber("min", run.MinMs);
+        w.WriteNumber("median", run.MedianMs);
+        w.WriteNumber("p90", run.P90Ms);
+        w.WriteNumber("p95", run.P95Ms);
+        w.WriteNumber("p99", run.P99Ms);
+        w.WriteNumber("max", run.MaxMs);
+        w.WriteStartObject("histogram");
+        foreach (var bucket in run.Histogram)
+        {
+            w.WriteNumber(bucket.Label, bucket.Count);
+        }
+
+        w.WriteEndObject();
+        w.WriteEndObject();
+
+        Group("withViolations", run.WithViolations);
+        Group("withoutViolations", run.WithoutViolations);
+
+        w.WriteStartArray("slowestScenarios");
+        foreach (var s in run.SlowestScenarios)
+        {
+            w.WriteStartObject();
+            w.WriteString("path", s.Path);
+            w.WriteNumber("line", s.Line);
+            w.WriteString("scenario", s.Scenario);
+            w.WriteString("outcome", TestRunText.Outcome(s.Outcome));
+            w.WriteNumber("runs", s.Runs);
+            w.WriteNumber("totalMs", s.TotalMs);
+            w.WriteNumber("slowestRunMs", s.SlowestRunMs);
+            w.WriteNumber("steps", s.Steps);
+            w.WriteNumber("violations", s.Violations);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+
+        w.WriteStartArray("slowestFiles");
+        foreach (var f in run.SlowestFiles)
+        {
+            w.WriteStartObject();
+            w.WriteString("path", f.Path);
+            w.WriteNumber("scenarios", f.Scenarios);
+            w.WriteNumber("failed", f.Failed);
+            w.WriteNumber("totalMs", f.TotalMs);
+            w.WriteEndObject();
+        }
+
+        w.WriteEndArray();
+        w.WriteEndObject();
+
+        void Group(string name, TimingGroup group)
+        {
+            w.WriteStartObject(name);
+            w.WriteNumber("scenarios", group.Scenarios);
+            if (group.MedianMs is { } median)
+            {
+                w.WriteNumber("medianMs", median);
+            }
+            else
+            {
+                w.WriteNull("medianMs");
+            }
+
+            w.WriteEndObject();
+        }
     }
 
     private static void Write(Utf8JsonWriter w, ReportData d)
@@ -191,6 +282,11 @@ public static class JsonReport
         }
 
         w.WriteEndArray();
+
+        if (d.TestRun is { } run)
+        {
+            WriteTestRun(w, run);
+        }
 
         if (d.Timings is { } t)
         {

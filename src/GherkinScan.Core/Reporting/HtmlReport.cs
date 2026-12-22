@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using GherkinScan.Core.Rules;
+using GherkinScan.Core.TestRun;
 
 namespace GherkinScan.Core.Reporting;
 
@@ -181,6 +182,7 @@ public static class HtmlReport
 
         Summary(sb, d);
         Charts(sb, d);
+        TestRun(sb, d);
         Violations(sb, d, text);
         RuleFileTable(sb, d);
         RulesTable(sb, d);
@@ -330,6 +332,15 @@ public static class HtmlReport
         BarChart(sb, "Scenarios by step count", steps.Histogram.Select(b => new Bar(b.Label, [(b.Count, "bar")])).ToList(), legend: false);
         L(sb, "</div>");
 
+        if (d.TestRun is { ScenariosRun: > 0 } run)
+        {
+            L(sb, "<div>");
+            L(sb, "<h3>Test durations</h3>");
+            L(sb, $"<p class=\"muted\">{Count(run.TestsRun, "test")}, counting each outline row: min {TestRunText.Duration(run.MinMs)}, median {TestRunText.Duration(run.MedianMs)}, P90 {TestRunText.Duration(run.P90Ms)}, P95 {TestRunText.Duration(run.P95Ms)}, P99 {TestRunText.Duration(run.P99Ms)}, max {TestRunText.Duration(run.MaxMs)}. Ranges can differ in width.</p>");
+            BarChart(sb, "Tests by duration", run.Histogram.Select(b => new Bar(b.Label, [(b.Count, "bar")], $"{b.Label}: {Count(b.Count, "test")}")).ToList(), legend: false);
+            L(sb, "</div>");
+        }
+
         L(sb, "</div>");
         L(sb, "</section>");
     }
@@ -379,6 +390,57 @@ public static class HtmlReport
         }
 
         L(sb, "</svg>");
+    }
+
+    private static void TestRun(StringBuilder sb, ReportData d)
+    {
+        if (d.TestRun is not { } run)
+        {
+            return;
+        }
+
+        L(sb, "<section aria-labelledby=\"test-run\">");
+        L(sb, "<h2 id=\"test-run\">Test run</h2>");
+        L(sb, $"<p>{E(TestRunText.Results(run))} {E(TestRunText.Scenarios(run, d.Counts.Scenarios))}</p>");
+        if (run.ScenariosRun == 0)
+        {
+            L(sb, "</section>");
+            return;
+        }
+
+        L(sb, "<div class=\"cards cards-3\">");
+        Card(sb, "Total test time", TestRunText.Duration(run.TotalMs));
+        Card(sb, "Median test", TestRunText.Duration(run.MedianMs));
+        Card(sb, "95th percentile", TestRunText.Duration(run.P95Ms));
+        L(sb, "</div>");
+        L(sb, $"<p class=\"muted caption\">{Count(run.TestsRun, "test")}: mean {TestRunText.Duration(run.MeanMs)}, min {TestRunText.Duration(run.MinMs)}, P90 {TestRunText.Duration(run.P90Ms)}, P99 {TestRunText.Duration(run.P99Ms)}, max {TestRunText.Duration(run.MaxMs)}. {E(TestRunText.DurationNote)}</p>");
+        L(sb, $"<p>{E(TestRunText.Comparison(run))} <span class=\"muted\">{E(TestRunText.ComparisonNote)}</span></p>");
+
+        L(sb, "<h3>Slowest scenarios</h3>");
+        L(sb, "<table>");
+        L(sb, "<thead><tr><th>Scenario</th><th>Location</th><th>Outcome</th><th class=\"num\">Time</th><th class=\"num\">Runs</th><th class=\"num\">Slowest run</th><th class=\"num\">Steps</th><th class=\"num\">Violations</th></tr></thead>");
+        L(sb, "<tbody>");
+        foreach (var s in run.SlowestScenarios)
+        {
+            var outcome = s.Outcome == TestOutcome.Failed ? "<span class=\"sev sev-error\">failed</span>" : TestRunText.Outcome(s.Outcome);
+            L(sb, $"<tr><td>{E(s.Scenario)}</td><td><code>{E(s.Path)}:{N(s.Line)}</code></td><td>{outcome}</td><td class=\"num\">{TestRunText.Duration(s.TotalMs)}</td><td class=\"num\">{N(s.Runs)}</td><td class=\"num\">{TestRunText.Duration(s.SlowestRunMs)}</td><td class=\"num\">{N(s.Steps)}</td><td class=\"num\">{N(s.Violations)}</td></tr>");
+        }
+
+        L(sb, "</tbody>");
+        L(sb, "</table>");
+
+        L(sb, "<h3>Slowest files</h3>");
+        L(sb, "<table>");
+        L(sb, "<thead><tr><th>File</th><th class=\"num\">Time</th><th class=\"num\">Scenarios run</th><th class=\"num\">Failed</th></tr></thead>");
+        L(sb, "<tbody>");
+        foreach (var f in run.SlowestFiles)
+        {
+            L(sb, $"<tr><td><code>{E(f.Path)}</code></td><td class=\"num\">{TestRunText.Duration(f.TotalMs)}</td><td class=\"num\">{N(f.Scenarios)}</td><td class=\"num\">{N(f.Failed)}</td></tr>");
+        }
+
+        L(sb, "</tbody>");
+        L(sb, "</table>");
+        L(sb, "</section>");
     }
 
     private static void Violations(StringBuilder sb, ReportData d, ScenarioText text)

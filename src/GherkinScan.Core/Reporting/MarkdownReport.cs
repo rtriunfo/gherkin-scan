@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using GherkinScan.Core.Rules;
+using GherkinScan.Core.TestRun;
 
 namespace GherkinScan.Core.Reporting;
 
@@ -83,6 +84,11 @@ public static class MarkdownReport
         Line(sb);
         BarChart(sb, "Scenarios by step count", steps.Histogram.Select(b => b.Label), "Scenarios", steps.Histogram.Select(b => b.Count), horizontal: false);
 
+        if (d.TestRun is { } run)
+        {
+            TestRun(sb, run, c.Scenarios);
+        }
+
         RuleFileTable(sb, d);
 
         if (d.ParseErrors.Count > 0)
@@ -99,6 +105,42 @@ public static class MarkdownReport
         }
 
         return sb.ToString();
+    }
+
+    private static void TestRun(StringBuilder sb, TestRunStats run, int scenarios)
+    {
+        Line(sb);
+        Line(sb, "## Test run");
+        Line(sb);
+        Line(sb, $"{TestRunText.Results(run)} {TestRunText.Scenarios(run, scenarios)}");
+        if (run.ScenariosRun == 0)
+        {
+            return;
+        }
+
+        Line(sb);
+        Line(sb, Inv($"Durations of {run.TestsRun} tests: {TestRunText.Durations(run)}. {TestRunText.DurationNote}"));
+        Line(sb);
+        Line(sb, $"{TestRunText.Comparison(run)} {TestRunText.ComparisonNote}");
+        Line(sb);
+        Line(sb, "### Slowest scenarios");
+        Line(sb);
+        Line(sb, "| Scenario | Location | Outcome | Time | Runs | Slowest run | Steps | Violations |");
+        Line(sb, "|---|---|---|---:|---:|---:|---:|---:|");
+        foreach (var s in run.SlowestScenarios)
+        {
+            Line(sb, Inv($"| {Cell(s.Scenario)} | {Cell(s.Path)}:{s.Line} | {TestRunText.Outcome(s.Outcome)} | {TestRunText.Duration(s.TotalMs)} | {s.Runs} | {TestRunText.Duration(s.SlowestRunMs)} | {s.Steps} | {s.Violations} |"));
+        }
+
+        Line(sb);
+        Line(sb, "### Slowest files");
+        Line(sb);
+        Line(sb, "| File | Time | Scenarios run | Failed |");
+        Line(sb, "|---|---:|---:|---:|");
+        foreach (var f in run.SlowestFiles)
+        {
+            Line(sb, Inv($"| {Cell(f.Path)} | {TestRunText.Duration(f.TotalMs)} | {f.Scenarios} | {f.Failed} |"));
+        }
     }
 
     /// <summary>Counts per rule for each file with violations; "·" marks zero.</summary>
