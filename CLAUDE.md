@@ -44,3 +44,17 @@ New rule checklist: implement `IScenarioRule` (or extend the duplicate logic), r
 - **Writes nothing into the scanned folder.** Temp output goes to `<OS temp>/gherkin-scan/`.
 - **`samples/ratings.json`** holds expected rule hits per corpus file. If `CorpusCountTests`/`RatingsTests` disagree with it, report the difference and ask; do not edit the expectations to make tests pass. The CLI and skill must never read this file.
 - **Skill and README commands** must work in both PowerShell and zsh (no bash-only syntax), and the skill uses only the `name` and `description` frontmatter fields (shared with GitHub Copilot).
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues in `rtriunfo/gherkin-scan` (public), managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
