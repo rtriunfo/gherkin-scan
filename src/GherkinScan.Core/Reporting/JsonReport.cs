@@ -44,6 +44,8 @@ public static class JsonReport
         w.WriteNumber("scenarios", d.Counts.Scenarios);
         w.WriteNumber("violations", d.Violations.Count);
         w.WriteNumber("violationsPer100Scenarios", d.ViolationsPer100Scenarios);
+        w.WriteNumber("scenariosWithViolations", d.ScenariosWithViolations);
+        w.WriteNumber("scenariosWithViolationsPercent", d.ScenariosWithViolationsPercent);
         w.WriteNumber("suppressions", d.Suppressions);
         w.WriteNumber("parseErrors", d.ParseErrors.Count);
         w.WriteNumber("duplicatePairsOmitted", d.DuplicatePairsOmitted);

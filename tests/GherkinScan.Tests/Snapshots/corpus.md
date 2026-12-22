@@ -11,6 +11,7 @@
 | Steps | 512 |
 | Violations | 188 |
 | Violations per 100 scenarios | 142.42 |
+| Scenarios with violations | 80 (60.61%) |
 | Errors | 12 |
 | Warnings | 140 |
 | Info | 36 |

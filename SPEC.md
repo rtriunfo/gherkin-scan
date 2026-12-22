@@ -90,7 +90,8 @@ If both 1 and 3 apply, return 3. If every file fails to parse, return 3.
 - Steps-per-scenario histogram in buckets 0, 1–3, 4–6, 7–8, 9–12, 13+ (steps per scenario excludes Background, as GS005 does)
 - Tag usage and untagged scenarios (include inherited tags)
 - Violations by rule, severity and file
-- Violations per 100 scenarios
+- Violations per 100 scenarios: total reported violations × 100 ÷ scenarios. It can exceed 100, since one scenario can break several rules
+- Scenarios with violations: how many scenarios have at least one reported violation, and that as a percentage of all scenarios. A GS008 pair counts for both of its scenarios; suppressed violations do not count
 - Ten worst files, ranked by errors, then warnings, then path; files with no errors and no warnings are left out
 
 Non-integer values are rounded to 2 decimal places (midpoint away from zero), formatted with invariant culture.
@@ -155,7 +156,7 @@ Suppression:
 {
   "schemaVersion": 1,
   "toolVersion": "1.0.0",
-  "summary": { "files": 0, "scenarios": 0, "violations": 0, "violationsPer100Scenarios": 0, "suppressions": 0, "parseErrors": 0, "duplicatePairsOmitted": 0 },
+  "summary": { "files": 0, "scenarios": 0, "violations": 0, "violationsPer100Scenarios": 0, "scenariosWithViolations": 0, "scenariosWithViolationsPercent": 0, "suppressions": 0, "parseErrors": 0, "duplicatePairsOmitted": 0 },
   "stats": {
     "counts": { "files": 0, "features": 0, "rules": 0, "scenarios": 0, "scenarioOutlines": 0, "exampleRows": 0, "steps": 0 },
     "stepsPerScenario": { "mean": 0, "median": 0, "p95": 0, "max": 0, "histogram": { "0": 0, "1-3": 0, "4-6": 0, "7-8": 0, "9-12": 0, "13+": 0 } },
@@ -189,7 +190,7 @@ Headline counts, violations by rule and worst files. Bars are shown as Unicode r
 
 A human-readable report that renders in GitHub, VS Code and Copilot Chat:
 
-- Headline table: counts, violations per 100 scenarios, suppressions
+- Headline table: counts, violations per 100 scenarios, scenarios with violations, suppressions
 - Mermaid `xychart-beta` bar charts: violations by rule; worst files (errors + warnings as one bar, since Mermaid cannot stack bars; the table beside it splits them); steps-per-scenario histogram
 - A rule × file table of counts (`·` for zero), for up to 50 files with violations, worst first; any further files are mentioned, not listed
 - Parse errors, if any

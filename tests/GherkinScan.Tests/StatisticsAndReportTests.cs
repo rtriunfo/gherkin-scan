@@ -218,3 +218,66 @@ public partial class MarkdownAndTasksTests
         Assert.Equal(new string('#', 15), ConsoleReport.Bar(5, 10, unicode: false));
     }
 }
+
+public class ScenariosWithViolationsTests
+{
+    [Fact]
+    public void Counts_each_scenario_once_both_sides_of_a_pair_and_not_suppressed_ones()
+    {
+        using var temp = new TempFolder();
+        temp.Write("a.feature", """
+            Feature: Accounts
+
+              Scenario: Three violations in one scenario
+                Given a registered user
+                When they sign in
+                Then it works
+                When they sign out
+
+              Scenario: First of a duplicate pair
+                Given a basket with 2 items
+                When the customer checks out
+                Then an order is created
+
+              Scenario: Second of a duplicate pair
+                Given a basket with 3 items
+                When the customer checks out
+                Then an order is created
+
+              Scenario: Clean
+                Given a closed account
+                When the owner reopens it
+                Then the account is active
+
+              @scan-ignore:GS001,GS002
+              Scenario: Suppressed
+                Given only a precondition
+
+              Scenario: Also clean
+                Given a library member
+                When they borrow a book
+                Then the book is on their loan list
+            """);
+
+        var scan = Scanner.Scan(temp.Path);
+        var data = ReportData.Build(scan, Analyzer.Analyze(scan));
+
+        Assert.Equal(6, data.Counts.Scenarios);
+        Assert.Equal(4, data.Violations.Count); // GS003, GS004 and GS007 on the first scenario, one GS008 pair
+        Assert.Equal(66.67, data.ViolationsPer100Scenarios);
+        Assert.Equal(3, data.ScenariosWithViolations);
+        Assert.Equal(50.0, data.ScenariosWithViolationsPercent);
+    }
+
+    [Fact]
+    public void No_scenarios_gives_zero_percent()
+    {
+        using var temp = new TempFolder();
+        temp.Write("empty.feature", "Feature: Nothing yet\n");
+
+        var scan = Scanner.Scan(temp.Path);
+        var data = ReportData.Build(scan, Analyzer.Analyze(scan));
+
+        Assert.Equal((0, 0.0), (data.ScenariosWithViolations, data.ScenariosWithViolationsPercent));
+    }
+}

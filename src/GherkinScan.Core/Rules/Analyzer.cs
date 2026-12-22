@@ -10,12 +10,16 @@ public sealed record EffectiveRule(string Id, Severity DefaultSeverity, Severity
 }
 
 /// <param name="DuplicatePairsOmitted">GS008 pairs found beyond the configured maxPairs and not reported.</param>
+/// <param name="ScenariosWithViolations">
+/// Scenarios with at least one reported violation. A GS008 pair counts for both of its scenarios.
+/// </param>
 public sealed record AnalysisResult(
     IReadOnlyList<Violation> Violations,
     int Suppressions,
     IReadOnlyList<EffectiveRule> Rules,
     TimeSpan Elapsed,
-    int DuplicatePairsOmitted = 0);
+    int DuplicatePairsOmitted = 0,
+    int ScenariosWithViolations = 0);
 
 public static class Analyzer
 {
@@ -60,6 +64,9 @@ public static class Analyzer
         var violations = new List<Violation>();
         var suppressions = 0;
 
+        // Scenarios are identified by path and scenario line, since a violation's line may be a step's line.
+        var flagged = new HashSet<(string Path, int Line)>();
+
         foreach (var file in result.Files)
         {
             foreach (var scenario in file.Scenarios)
@@ -79,6 +86,7 @@ public static class Analyzer
                     }
 
                     violations.Add(new Violation(rule.Id, severity, file.Path, hit.Line, scenario.Name, hit.Message));
+                    flagged.Add((file.Path, scenario.Line));
                 }
             }
         }
@@ -106,6 +114,8 @@ public static class Analyzer
                     DuplicateRule.Message(pair),
                     pair.Second.Path,
                     pair.Second.Scenario.Line));
+                flagged.Add((pair.First.Path, pair.First.Scenario.Line));
+                flagged.Add((pair.Second.Path, pair.Second.Scenario.Line));
             }
         }
 
@@ -117,7 +127,7 @@ public static class Analyzer
             .ThenBy(v => v.RelatedLine)
             .ToList();
 
-        return new AnalysisResult(ordered, suppressions, rules, clock.Elapsed, omitted);
+        return new AnalysisResult(ordered, suppressions, rules, clock.Elapsed, omitted, flagged.Count);
     }
 
     /// <summary>

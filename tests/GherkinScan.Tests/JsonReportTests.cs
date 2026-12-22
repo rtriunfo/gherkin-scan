@@ -31,6 +31,8 @@ public partial class JsonReportTests
         Assert.Equal(132, summary.GetProperty("scenarios").GetInt32());
         Assert.Equal(188, summary.GetProperty("violations").GetInt32());
         Assert.Equal(142.42, summary.GetProperty("violationsPer100Scenarios").GetDouble()); // 188 / 132 * 100
+        Assert.Equal(80, summary.GetProperty("scenariosWithViolations").GetInt32());
+        Assert.Equal(60.61, summary.GetProperty("scenariosWithViolationsPercent").GetDouble()); // 80 / 132 * 100
         Assert.Equal(1, summary.GetProperty("suppressions").GetInt32());
 
         Assert.Equal(34, root.GetProperty("files").GetArrayLength());

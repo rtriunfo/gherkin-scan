@@ -56,6 +56,7 @@ public static class ConsoleReport
         Row(sb, "  warning", data.Warnings);
         Row(sb, "  info", data.Info);
         Line(sb, Inv($"  {"Per 100 scenarios",-20}{data.ViolationsPer100Scenarios,8:0.00}"));
+        Line(sb, Inv($"  {"Scenarios affected",-20}{data.ScenariosWithViolations,8} ({data.ScenariosWithViolationsPercent:0.00}%)"));
         Row(sb, "Suppressed", data.Suppressions);
         Row(sb, "Parse errors", data.ParseErrors.Count);
         if (data.DuplicatePairsOmitted > 0)

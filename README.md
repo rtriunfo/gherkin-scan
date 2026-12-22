@@ -132,6 +132,19 @@ Put `gherkinscan.json` in the scanned folder, or pass any file with `--config`. 
 | `threshold` | GS008 | Similarity from above 0 to 1 (default 0.85) |
 | `maxPairs` | GS008 | Most pairs to report (default 1,000) |
 
+## Headline figures
+
+Every report shows two figures that summarise how many problems a suite has. They are worked out from the reported violations of every severity, after suppressions.
+
+| Figure | How it is worked out | What it tells you |
+|---|---|---|
+| Violations per 100 scenarios | Violations × 100 ÷ scenarios | How dense the problems are. It drops whenever a violation is fixed, even if the scenario still has others. |
+| Scenarios with violations | Scenarios with at least one violation, as a count and a percentage of all scenarios | How widespread the problems are. A scenario counts once, however many rules it breaks. |
+
+The per-100 figure can go above 100, because one scenario can break several rules. For the sample corpus, 188 violations across 132 scenarios give 142.42, or about 1.4 violations per scenario on average. Those violations sit in 80 scenarios (60.61%), so the other 52 have none.
+
+Read the two together. Dividing the per-100 figure by the percentage gives the average number of violations in each affected scenario: 142.42 ÷ 60.61 is about 2.3 for the corpus. A high ratio means the problems are concentrated in scenarios that break several rules each; a ratio near 1 means they are spread thinly, one per scenario. Neither figure weighs severity, so check the error, warning and info counts next to them. A GS008 near-duplicate pair is one violation, but it counts both of its scenarios as having a violation. A Scenario Outline counts as one scenario, however many example rows it has.
+
 ## Output formats
 
 | Format | For | Contents |

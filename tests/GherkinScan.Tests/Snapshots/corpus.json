@@ -6,6 +6,8 @@
     "scenarios": 132,
     "violations": 188,
     "violationsPer100Scenarios": 142.42,
+    "scenariosWithViolations": 80,
+    "scenariosWithViolationsPercent": 60.61,
     "suppressions": 1,
     "parseErrors": 0,
     "duplicatePairsOmitted": 0

@@ -30,6 +30,7 @@ public static class MarkdownReport
         Row(sb, "Steps", c.Steps);
         Row(sb, "Violations", d.Violations.Count);
         Line(sb, Inv($"| Violations per 100 scenarios | {d.ViolationsPer100Scenarios:0.00} |"));
+        Line(sb, Inv($"| Scenarios with violations | {d.ScenariosWithViolations} ({d.ScenariosWithViolationsPercent:0.00}%) |"));
         Row(sb, "Errors", d.Errors);
         Row(sb, "Warnings", d.Warnings);
         Row(sb, "Info", d.Info);

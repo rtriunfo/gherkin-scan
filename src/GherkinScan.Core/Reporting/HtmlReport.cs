@@ -160,7 +160,8 @@ public static class HtmlReport
         Card(sb, "Scenarios", N(d.Counts.Scenarios));
         Card(sb, "Steps", N(d.Counts.Steps));
         Card(sb, "Violations", N(d.Violations.Count));
-        Card(sb, "Per 100 scenarios", d.ViolationsPer100Scenarios.ToString("0.00", CultureInfo.InvariantCulture));
+        Card(sb, "Violations per 100 scenarios", d.ViolationsPer100Scenarios.ToString("0.00", CultureInfo.InvariantCulture));
+        Card(sb, "Scenarios with violations", d.ScenariosWithViolationsPercent.ToString("0.00", CultureInfo.InvariantCulture) + "%");
         Card(sb, "Errors", N(d.Errors), "error");
         Card(sb, "Warnings", N(d.Warnings), "warning");
         Card(sb, "Info", N(d.Info), "info");

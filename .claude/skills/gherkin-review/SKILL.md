@@ -48,7 +48,7 @@ Paths in the report are relative to the target folder and use forward slashes.
 
 ### 3. Report the headline statistics
 
-Copy these exactly from `summary` and `stats`: files, scenarios, violations, violations per 100 scenarios, errors, warnings, info, suppressions, parse errors, steps per scenario (mean, median, p95, max), untagged scenarios, and violation counts by rule. If `summary.duplicatePairsOmitted` is above 0, say so.
+Copy these exactly from `summary` and `stats`: files, scenarios, violations, violations per 100 scenarios, scenarios with violations (count and percentage), errors, warnings, info, suppressions, parse errors, steps per scenario (mean, median, p95, max), untagged scenarios, and violation counts by rule. If `summary.duplicatePairsOmitted` is above 0, say so.
 
 ### 4. Choose and read the sample
 
