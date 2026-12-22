@@ -2,16 +2,50 @@
 
 A deterministic quality scanner for Gherkin `.feature` files, with an agent skill (`gherkin-review`) that turns the results into prioritised improvements.
 
-- **The CLI calculates.** It parses feature files with the official Gherkin parser and reports statistics and rule violations. It makes no LLM or network calls, and the same input always gives byte-identical output.
+- **The CLI calculates.** It parses feature files with the official Gherkin parser and reports statistics and rule violations. It makes no LLM calls, uses the network only when you ask it to [update](#update), and the same input always gives byte-identical output.
 - **The skill interprets.** In Claude Code or GitHub Copilot, it runs the CLI, reads a sample of files and writes a review with before/after examples and a task list.
 
 Built for Reqnroll projects, but works on any Gherkin suite (SpecFlow, Cucumber) in any Gherkin language.
 
 ## Install
 
-Requirements: the [.NET SDK](https://dotnet.microsoft.com/download) 10 or later.
+This tool is never added to the project you scan. Install it from a release, or from source.
 
-This tool lives in its own repository and is never added to the project you scan. Clone it, then run the installer for your platform from the repository folder:
+### From a release
+
+This needs no .NET SDK and no administrator rights. The archives on the [releases page](https://github.com/rtriunfo/gherkin-scan/releases) hold the tool, the `gherkin-review` skill and an installer.
+
+**Windows (x64).** Download `gherkin-scan-X.Y.Z-win-x64.zip` and `SHA256SUMS.txt`. In PowerShell, in the download folder and with the real version number:
+
+```
+Get-FileHash gherkin-scan-X.Y.Z-win-x64.zip
+Unblock-File gherkin-scan-X.Y.Z-win-x64.zip
+Expand-Archive gherkin-scan-X.Y.Z-win-x64.zip -DestinationPath .
+powershell -ExecutionPolicy Bypass -File gherkin-scan-X.Y.Z-win-x64\install.ps1
+```
+
+Before you unblock the file, check that the hash matches its line in `SHA256SUMS.txt`. The program is not signed, so Windows or a company policy may still warn about it or block it.
+
+The installer copies the tool to `%LOCALAPPDATA%\Programs\gherkin-scan` and adds that folder to your user PATH. It copies the skill to `.claude\skills` and `.copilot\skills` in your user folder. Open a new terminal afterwards, and restart your editor.
+
+If scripts are blocked, do the same by hand: copy `gherkin-scan.exe` to a folder on your PATH, and copy `skill\gherkin-review` to the two skill folders. `--update` does not work for a copy installed by hand.
+
+**macOS (Apple silicon).** Download `gherkin-scan-X.Y.Z-osx-arm64.tar.gz` and `SHA256SUMS.txt`, then:
+
+```
+shasum -a 256 gherkin-scan-X.Y.Z-osx-arm64.tar.gz
+xattr -c gherkin-scan-X.Y.Z-osx-arm64.tar.gz
+tar -xzf gherkin-scan-X.Y.Z-osx-arm64.tar.gz
+./gherkin-scan-X.Y.Z-osx-arm64/install.sh
+```
+
+Check the hash before the second command, which removes the download mark that makes macOS block unsigned programs. The tool goes to `~/.local/share/gherkin-scan`, with a link in `~/.local/bin`.
+
+To uninstall, run the installer again with `-Uninstall` (Windows) or `--uninstall` (macOS).
+
+### From source
+
+Requirements: the [.NET SDK](https://dotnet.microsoft.com/download) 10 or later. Clone the repository, then run the installer for your platform from its folder:
 
 | Platform | Command |
 |---|---|
@@ -27,6 +61,19 @@ Global dotnet tools live in `~/.dotnet/tools`. If `gherkin-scan` is not found af
 
 To uninstall: `dotnet tool uninstall --global gherkin-scan`, then delete the two `gherkin-review` skill folders.
 
+Use one way of installing at a time. The release installer stops if it finds the .NET tool.
+
+### Update
+
+```
+gherkin-scan --check-update
+gherkin-scan --update
+```
+
+`--check-update` shows the installed and latest versions. `--update` downloads the latest release from GitHub, checks it against the release's checksums, and replaces the tool and the skill. If anything fails, the version you had stays in place.
+
+`--update` works for installs made with the release installer. For an install from source, run `git pull` and then the installer again. Nothing else uses the network: a scan never looks for updates.
+
 ## Usage
 
 ```
@@ -35,6 +82,8 @@ gherkin-scan <path> [--format console|json|markdown|tasks|html] [--out <file> | 
              [--max-listed <n>] [--max-tasks <n>] [--no-unicode] [--timings]
              [--trx <file>]...
 gherkin-scan --list-rules [--config <file>]
+gherkin-scan --check-update
+gherkin-scan --update
 ```
 
 Examples (these work the same in PowerShell, zsh and bash):
@@ -65,6 +114,8 @@ gherkin-scan --list-rules
 | `--timings` | | Add per-phase timings and machine details to the console, JSON and HTML output (output then differs between runs) |
 | `--trx <file>` | | Test results from a run of these features; adds [test durations](#test-durations). Repeat for several files |
 | `--list-rules` | | Print the rules, their severity and fix text |
+| `--check-update` | | Show the installed and latest versions. Uses the network |
+| `--update` | | [Update](#update) the tool and the skill to the latest release. Uses the network |
 
 ### Exit codes
 
@@ -74,6 +125,7 @@ gherkin-scan --list-rules
 | 1 | Violations at or above `--fail-on` |
 | 2 | Bad arguments, bad config, unreadable TRX file or no feature files |
 | 3 | One or more files failed to parse (the rest are still reported). Takes priority over 1. |
+| 4 | `--update` or `--check-update` failed |
 
 ## Rules
 
@@ -247,6 +299,7 @@ dotnet test --solution GherkinScan.slnx
 - `src/GherkinScan.Core`: parsing, statistics, rules and reports
 - `src/GherkinScan.Cli`: arguments, output and exit codes
 - `tests/GherkinScan.Tests`: fixtures for every rule, snapshots for every output format, all exit codes, CRLF/BOM handling, and a 1,000-file performance check
+- `packaging`: builds the release archives, their installers, and a smoke test for them
 - `samples/reqnroll-demo`: a runnable suite for producing a TRX file, not part of the solution
 - `samples/`: a rated, synthetic corpus (`ratings.json`) that the tests compare against. The CLI and skill never read it.
 

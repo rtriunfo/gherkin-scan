@@ -15,6 +15,7 @@ public static class ExitCodes
     public const int ThresholdBreached = 1;
     public const int BadInput = 2;
     public const int ParseErrors = 3;
+    public const int UpdateFailed = 4;
 }
 
 public static class Cli
@@ -35,7 +36,7 @@ public static class Cli
         bool OutTemp,
         string[] TrxFiles);
 
-    public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
+    public static int Run(string[] args, TextWriter stdout, TextWriter stderr, UpdateEnvironment? updateEnvironment = null)
     {
         var pathArgument = new Argument<string?>("path")
         {
@@ -118,6 +119,16 @@ public static class Cli
             Description = "List the rules, their severity (after --config) and fix text, then exit.",
         };
 
+        var checkUpdateOption = new Option<bool>("--check-update")
+        {
+            Description = "Show the installed and latest versions, then exit. Uses the network.",
+        };
+
+        var updateOption = new Option<bool>("--update")
+        {
+            Description = "Update the tool and its skill to the latest release, then exit. Uses the network.",
+        };
+
         var root = new RootCommand("Reports statistics and rule violations for Gherkin feature files.")
         {
             pathArgument,
@@ -132,24 +143,46 @@ public static class Cli
             noUnicodeOption,
             maxTasksOption,
             listRulesOption,
+            checkUpdateOption,
+            updateOption,
         };
 
-        root.SetAction(parseResult => Execute(
-            new Settings(
-                parseResult.GetValue(pathArgument),
-                parseResult.GetValue(formatOption)!,
-                parseResult.GetValue(outOption),
-                parseResult.GetValue(configOption),
-                parseResult.GetValue(failOnOption)!,
-                parseResult.GetValue(maxListedOption),
-                parseResult.GetValue(timingsOption),
-                parseResult.GetValue(listRulesOption),
-                parseResult.GetValue(noUnicodeOption),
-                parseResult.GetValue(maxTasksOption),
-                parseResult.GetValue(outTempOption),
-                parseResult.GetValue(trxOption) ?? []),
-            stdout,
-            stderr));
+        root.Validators.Add(result =>
+        {
+            var check = result.GetValue(checkUpdateOption);
+            var update = result.GetValue(updateOption);
+            if ((check || update) && (check == update || result.GetValue(pathArgument) is not null))
+            {
+                result.AddError("Use --update or --check-update on its own, without a folder.");
+            }
+        });
+
+        root.SetAction(parseResult =>
+        {
+            var check = parseResult.GetValue(checkUpdateOption);
+            if (check || parseResult.GetValue(updateOption))
+            {
+                var updater = new Updater(updateEnvironment ?? UpdateEnvironment.Current(), stdout, stderr);
+                return check ? updater.Check() : updater.Update();
+            }
+
+            return Execute(
+                new Settings(
+                    parseResult.GetValue(pathArgument),
+                    parseResult.GetValue(formatOption)!,
+                    parseResult.GetValue(outOption),
+                    parseResult.GetValue(configOption),
+                    parseResult.GetValue(failOnOption)!,
+                    parseResult.GetValue(maxListedOption),
+                    parseResult.GetValue(timingsOption),
+                    parseResult.GetValue(listRulesOption),
+                    parseResult.GetValue(noUnicodeOption),
+                    parseResult.GetValue(maxTasksOption),
+                    parseResult.GetValue(outTempOption),
+                    parseResult.GetValue(trxOption) ?? []),
+                stdout,
+                stderr);
+        });
 
         var parsed = root.Parse(args);
         if (parsed.Errors.Count > 0)
