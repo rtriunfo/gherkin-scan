@@ -36,18 +36,21 @@ public static class HtmlReport
         .muted, footer { color: var(--muted); }
         footer { padding-top: 24px; padding-bottom: 32px; font-size: 12px; }
         h3.group { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 20px 0 8px; }
-        .cards { display: grid; gap: 12px; }
+        .cards { display: grid; gap: 12px; } .cards > * { min-width: 0; }
         .cards-3 { grid-template-columns: repeat(3, 1fr); } .cards-2 { grid-template-columns: repeat(2, 1fr); }
         .cards-1 { grid-template-columns: 1fr; } .cards-side { grid-template-columns: 3fr 1fr; }
         @media (max-width: 600px) { .cards-3, .cards-2, .cards-side { grid-template-columns: 1fr; } }
-        .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
-        .card .value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
-        .card.headline .value { font-size: 32px; line-height: 1.2; }
+        .summary-top { display: grid; grid-template-columns: 3fr 2fr; gap: 0 12px; }
+        @media (max-width: 900px) { .summary-top { grid-template-columns: 1fr; } }
+        .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+        .card .value { font-size: 20px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
         .card .label { color: var(--muted); font-size: 12px; }
-        .card .sub { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+        .card .sub { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 6px; }
+        .card.inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+        .card.inline .total { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
         .caption { margin: 8px 0 0; font-size: 13px; }
         .status { margin: 16px 0 0; font-size: 12px; }
-        svg.sevbar { display: block; width: 100%; height: 12px; margin: 10px 0 8px; border-radius: 6px; }
+        svg.sevbar { display: block; flex: 1 1 200px; width: 120px; min-width: 120px; height: 12px; border-radius: 6px; }
         rect.empty { fill: var(--line); }
         .legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; font-size: 13px; font-variant-numeric: tabular-nums; }
         .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
@@ -74,9 +77,38 @@ public static class HtmlReport
         .filters select, .filters input { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; min-width: 160px; }
         .zero { color: var(--muted); }
         .note { background: var(--card); border-left: 3px solid var(--warning); padding: 8px 12px; }
+        .tip { position: fixed; z-index: 10; max-width: 340px; padding: 6px 8px; border-radius: 6px; background: var(--fg); color: var(--bg);
+          font-size: 12px; line-height: 1.4; pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
         """;
 
     private const string Script = """
+        (function () {
+          // Chart tooltips: native SVG <title> tooltips are slow or missing in some browsers, so show them at once.
+          // Without script the <title> elements stay and the browser's own tooltips still work.
+          var tip = document.createElement('div');
+          tip.className = 'tip';
+          tip.setAttribute('role', 'tooltip');
+          tip.hidden = true;
+          document.body.appendChild(tip);
+          Array.prototype.forEach.call(document.querySelectorAll('svg title'), function (title) {
+            title.parentNode.setAttribute('data-tip', title.textContent);
+            title.parentNode.removeChild(title);
+          });
+          document.addEventListener('mousemove', function (e) {
+            var el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+            if (!el) { tip.hidden = true; return; }
+            tip.textContent = el.getAttribute('data-tip');
+            tip.hidden = false;
+            var x = e.clientX + 12, y = e.clientY + 16;
+            if (x + tip.offsetWidth > window.innerWidth - 8) { x = Math.max(8, e.clientX - tip.offsetWidth - 12); }
+            if (y + tip.offsetHeight > window.innerHeight - 8) { y = e.clientY - tip.offsetHeight - 12; }
+            tip.style.left = x + 'px';
+            tip.style.top = y + 'px';
+          });
+          document.addEventListener('mouseleave', function () { tip.hidden = true; });
+          window.addEventListener('scroll', function () { tip.hidden = true; }, { passive: true });
+        })();
+
         (function () {
           var table = document.getElementById('v-table');
           if (!table) { return; }
@@ -170,6 +202,8 @@ public static class HtmlReport
         L(sb, "<section aria-labelledby=\"summary\">");
         L(sb, "<h2 id=\"summary\">Summary</h2>");
 
+        L(sb, "<div class=\"summary-top\">");
+        L(sb, "<div>");
         L(sb, "<h3 class=\"group\">Suite size</h3>");
         L(sb, "<div class=\"cards cards-3\">");
         Card(sb, "Files", N(c.Files));
@@ -177,18 +211,22 @@ public static class HtmlReport
         Card(sb, "Steps", N(c.Steps));
         L(sb, "</div>");
         L(sb, $"<p class=\"muted caption\">{Count(c.Features, "feature")}, {N(c.Rules)} <code>Rule:</code> {(c.Rules == 1 ? "block" : "blocks")}, {Count(c.ScenarioOutlines, "scenario outline")} with {Count(c.ExampleRows, "example row")}, {N(d.UntaggedScenarios)} untagged {(d.UntaggedScenarios == 1 ? "scenario" : "scenarios")}.</p>");
+        L(sb, "</div>");
 
+        L(sb, "<div>");
         L(sb, "<h3 class=\"group\">Quality</h3>");
         L(sb, "<div class=\"cards cards-2\">");
-        L(sb, $"<div class=\"card headline\"><div class=\"value\">{Decimal(d.ViolationsPer100Scenarios)}</div><div class=\"label\">Violations per 100 scenarios</div></div>");
-        L(sb, $"<div class=\"card headline\"><div class=\"value\">{Decimal(d.ScenariosWithViolationsPercent)}%</div><div class=\"label\">Scenarios with violations</div><div class=\"sub\">{N(d.ScenariosWithViolations)} of {N(c.Scenarios)}</div></div>");
+        L(sb, $"<div class=\"card\"><div class=\"value\">{Decimal(d.ViolationsPer100Scenarios)}</div><div class=\"label\">Violations per 100 scenarios</div></div>");
+        L(sb, $"<div class=\"card\"><div class=\"value\">{Decimal(d.ScenariosWithViolationsPercent)}%<span class=\"sub\">{N(d.ScenariosWithViolations)} of {N(c.Scenarios)}</span></div><div class=\"label\">Scenarios with violations</div></div>");
+        L(sb, "</div>");
+        L(sb, "</div>");
         L(sb, "</div>");
 
         var parseErrors = d.ParseErrors.Count;
         L(sb, "<h3 class=\"group\">Violations</h3>");
         L(sb, $"<div class=\"cards {(parseErrors > 0 ? "cards-side" : "cards-1")}\">");
-        L(sb, "<div class=\"card\">");
-        L(sb, $"<div class=\"value\">{N(d.Violations.Count)}</div><div class=\"label\">Violations</div>");
+        L(sb, "<div class=\"card inline\">");
+        L(sb, $"<div class=\"total\"><span class=\"value\">{N(d.Violations.Count)}</span><span class=\"label\">{(d.Violations.Count == 1 ? "violation" : "violations")}</span></div>");
         SeverityBar(sb, d);
         L(sb, "<ul class=\"legend\">");
         L(sb, $"<li><span class=\"swatch error\"></span>{Count(d.Errors, "error")}</li>");

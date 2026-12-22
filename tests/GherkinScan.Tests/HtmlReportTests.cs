@@ -150,7 +150,7 @@ public partial class HtmlReportTests
         Assert.Contains("<h3 class=\"group\">Suite size</h3>", html, StringComparison.Ordinal);
         Assert.Contains("<h3 class=\"group\">Quality</h3>", html, StringComparison.Ordinal);
         Assert.Contains("34 features, 1 <code>Rule:</code> block, 1 scenario outline with 3 example rows, 131 untagged scenarios.", html, StringComparison.Ordinal);
-        Assert.Contains("<div class=\"sub\">80 of 132</div>", html, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"sub\">80 of 132</span>", html, StringComparison.Ordinal);
         Assert.Contains("12 errors</li>", html, StringComparison.Ordinal);
         Assert.Contains("1 suppressed · 0 parse errors · 0 near-duplicate pairs omitted", html, StringComparison.Ordinal);
         Assert.Contains("<div class=\"cards cards-1\">", html, StringComparison.Ordinal);
